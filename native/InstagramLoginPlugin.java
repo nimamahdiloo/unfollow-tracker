@@ -27,6 +27,21 @@ public class InstagramLoginPlugin extends Plugin {
     private boolean isResolved = false;
 
     @PluginMethod
+    public void logout(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                CookieManager cookieManager = CookieManager.getInstance();
+                cookieManager.removeAllCookies(value -> {
+                    cookieManager.flush();
+                    call.resolve();
+                });
+            } catch (Exception e) {
+                call.resolve();
+            }
+        });
+    }
+
+    @PluginMethod
     public void openLogin(PluginCall call) {
         isFetching = false;
         isResolved = false;
@@ -210,6 +225,7 @@ public class InstagramLoginPlugin extends Plugin {
             JSONArray f2 = obj.optJSONArray("following");
             JSONArray postsArr = obj.optJSONArray("posts");
             boolean isProfessional = obj.optBoolean("isProfessional", false);
+            String username = obj.optString("username", "");
 
             JSArray jsF1 = new JSArray();
             if (f1 != null) {
@@ -241,6 +257,7 @@ public class InstagramLoginPlugin extends Plugin {
             }
 
             JSObject ret = new JSObject();
+            ret.put("username", username);
             ret.put("followers", jsF1);
             ret.put("following", jsF2);
             ret.put("posts", jsPosts);
@@ -256,8 +273,8 @@ public class InstagramLoginPlugin extends Plugin {
         String overlayCode = showOverlay ?
                 "  var ov = document.createElement('div');" +
                 "  ov.id = 'ut-overlay';" +
-                "  ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(9,13,22,0.96);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;direction:rtl;';" +
-                "  ov.innerHTML = '<div style=\"font-size:2.2rem;margin-bottom:12px;\">⏳</div><h3 style=\"margin:0 0 8px;color:#38bdf8;\">در حال همگام‌سازی...</h3><p id=\"ut-msg\" style=\"margin:0;color:#cbd5e1;font-size:14px;line-height:1.7;\">در حال دریافت اطلاعات پیج...</p>';" +
+                "  ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(2,4,3,0.96);color:#f0fdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;direction:rtl;';" +
+                "  ov.innerHTML = '<div style=\"font-size:2.2rem;margin-bottom:12px;\">⚡</div><h3 style=\"margin:0 0 8px;color:#a3e635;\">در حال همگام‌سازی...</h3><p id=\"ut-msg\" style=\"margin:0;color:#7c9482;font-size:14px;line-height:1.7;\">در حال دریافت اطلاعات پیج...</p>';" +
                 "  document.body.appendChild(ov);"
                 : "";
 
@@ -375,9 +392,9 @@ public class InstagramLoginPlugin extends Plugin {
                 "    var out = [];" +
                 "    var seen = {};" +
                 "    var meta = { isProfessional: false, isPrivate: false };" +
+                "    var uname = findUsernameFromDom();" +
                 "    try {" +
                 "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
-                "      var uname = findUsernameFromDom();" +
                 "      if (uname) {" +
                 "        var rp = await fetch('/' + encodeURIComponent(uname) + '/', { method: 'GET', credentials: 'include' });" +
                 "        if (rp.ok) {" +
@@ -430,7 +447,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "      }" +
                 "    } catch(e) {}" +
                 "    if (meta.isPrivate) meta.isProfessional = false;" +
-                "    return { posts: out, isProfessional: meta.isProfessional };" +
+                "    return { posts: out, isProfessional: meta.isProfessional, username: uname || ('user_' + '" + userId + "') };" +
                 "  }" +
                 "  report('در حال اتصال در پس‌زمینه...');" +
                 "  var f1 = await fetchList('followers');" +
@@ -438,7 +455,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "  var f2 = await fetchList('following');" +
                 "  await sleep(randDelay(1200, 2200));" +
                 "  var pm = await fetchPostsAndMeta();" +
-                "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2, posts: pm.posts, isProfessional: pm.isProfessional }));" +
+                "  IgBridge.onSuccess(JSON.stringify({ username: pm.username, followers: f1, following: f2, posts: pm.posts, isProfessional: pm.isProfessional }));" +
                 "} catch (e) {" +
                 "  IgBridge.onError(e && e.message ? e.message : String(e));" +
                 "}" +
