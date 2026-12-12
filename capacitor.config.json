@@ -1,0 +1,9 @@
+{
+  "appId": "com.nima.unfollowtracker",
+  "appName": "UnfollowTracker",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

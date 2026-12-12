@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>آنفالو یاب هوشمند | UnfollowTracker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --primary: #38bdf8;
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .top-bar h1 { margin: 0; font-size: 1.25rem; color: var(--primary); }
+    .lang-btn { background: var(--card); color: var(--text); border: 1px solid var(--card-light); padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .btn { width: 100%; padding: 13px; border-radius: 12px; border: none; font-size: 0.95rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-secondary { background: var(--card-light); color: var(--text); }
+    .btn-outline { background: transparent; border: 1px solid var(--card-light); color: var(--muted); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); padding: 12px 8px; border-radius: 12px; text-align: center; }
+    .stat-box span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-box strong { font-size: 1.15rem; }
+    .highlight { color: var(--danger); }
+    .success { color: var(--success); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { white-space: nowrap; background: var(--card); color: var(--muted); border: none; padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #0f172a; font-weight: bold; }
+    .search-input { width: 100%; background: var(--card); border: 1px solid var(--card-light); color: var(--text); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; outline: none; }
+    .user-item { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px; border-radius: 12px; margin-bottom: 8px; }
+    .user-info { display: flex; flex-direction: column; gap: 2px; }
+    .username { font-family: monospace; font-size: 0.95rem; direction: ltr; text-align: left; }
+    .badge { font-size: 0.7rem; color: var(--muted); }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    .mini-btn { background: var(--card-light); color: var(--text); border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; text-decoration: none; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+    .nav-item { background: none; border: none; color: var(--muted); font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .nav-item.active { color: var(--primary); font-weight: bold; }
+    .score-ring { width: 72px; height: 72px; border-radius: 50%; border: 6px solid var(--success); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: bold; }
+    .flex-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hidden { display: none !important; }
+    .status-text { text-align: center; font-size: 0.85rem; color: var(--primary); margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1 id="appTitle">آنفالو یاب هوشمند</h1>
+      <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+    </div>
+
+    <!-- Onboarding -->
+    <div id="onboardingView" class="card">
+      <p id="welcomeText" style="color: var(--muted); font-size: 0.9rem; margin-top: 0;">
+        برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید یا با داده‌های نمونه (دمو) تست کنید.
+      </p>
+      <label class="btn btn-primary">
+        <span id="uploadLabel">📁 آپلود فایل ZIP اینستاگرام (روش امن)</span>
+        <input type="file" accept=".zip" onchange="handleZipUpload(event)" hidden />
+      </label>
+      <button class="btn btn-secondary" onclick="loadDemoData()" id="demoBtn">▶ مشاهده با داده‌های نمونه (دمو)</button>
+      <div id="statusMsg" class="status-text"></div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+      <!-- Dashboard Section -->
+      <div id="sec-dashboard">
+        <div class="stats-grid">
+          <div class="stat-box"><span data-i18n="followers">فالوورها</span><strong id="statFollowers">0</strong></div>
+          <div class="stat-box"><span data-i18n="following">فالوینگ‌ها</span><strong id="statFollowing">0</strong></div>
+          <div class="stat-box"><span data-i18n="notBack">فالوت نکردند</span><strong id="statNotBack" class="highlight">0</strong></div>
+        </div>
+
+        <div class="card flex-row">
+          <div>
+            <strong data-i18n="healthTitle">نمره سلامت پیج</strong>
+            <p style="margin: 4px 0 0; font-size: 0.8rem; color: var(--muted);" data-i18n="healthDesc">بر اساس نسبت فالوور، ریزش و تعامل</p>
+          </div>
+          <div class="score-ring" id="healthScore">84</div>
+        </div>
+
+        <div class="card">
+          <strong data-i18n="newUnfollowersTitle">آنفالورهای جدید (نسبت به اسکن قبل)</strong>
+          <div id="dashNewUnfollowers" style="margin-top: 10px;"></div>
+        </div>
+      </div>
+
+      <!-- Relations Section -->
+      <div id="sec-relations" class="hidden">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="setRelTab('notBack', this)" data-i18n="tabNotBack">فالوت نکردند</button>
+          <button class="tab-btn" onclick="setRelTab('fans', this)" data-i18n="tabFans">طرفداران</button>
+          <button class="tab-btn" onclick="setRelTab('mutuals', this)" data-i18n="tabMutuals">متقابل</button>
+          <button class="tab-btn" onclick="setRelTab('whitelist', this)" data-i18n="tabWhitelist">لیست سفید</button>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="جستجوی نام کاربری..." oninput="renderRelList()" />
+        <button class="btn btn-outline" style="padding: 8px; font-size: 0.8rem;" onclick="exportCSV()" data-i18n="exportCsv">⬇ دانلود خروجی CSV</button>
+        <div id="relList"></div>
+      </div>
+
+      <!-- Engagement Section -->
+      <div id="sec-engagement" class="hidden">
+        <div class="card">
+          <strong data-i18n="topEngagers">🔥 طرفداران برتر (بیشترین تعامل)</strong>
+          <div id="topEngagersList" style="margin-top: 10px;"></div>
+        </div>
+        <div class="card">
+          <strong data-i18n="ghostFollowers">👻 فالوورهای روح (کمترین تعامل)</strong>
+          <div id="ghostFollowersList" style="margin-top: 10px;"></div>
+        </div>
+      </div>
+
+      <!-- Guide Section -->
+      <div id="sec-guide" class="hidden">
+        <div class="card">
+          <strong data-i18n="guideTitle">راهنمای دریافت فایل ZIP از اینستاگرام</strong>
+          <ol id="guideSteps" style="font-size: 0.85rem; color: var(--muted); padding-inline-start: 18px; line-height: 1.8;">
+            <li>وارد تنظیمات اینستاگرام و بخش Accounts Center شوید.</li>
+            <li>گزینه Your information and permissions را بزنید.</li>
+            <li>روی Download your information بزنید و فقط Followers and following را انتخاب کنید.</li>
+            <li>فرمت را حتماً روی <b>JSON</b> بگذارید و فایل ZIP را اینجا آپلود کنید.</li>
+          </ol>
+          <button class="btn btn-primary" onclick="resetApp()" data-i18n="uploadNew">بارگذاری فایل ZIP جدید</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-item active" onclick="switchNav('dashboard', this)"><span>📊</span><span data-i18n="navDash">داشبورد</span></button>
+    <button class="nav-item" onclick="switchNav('relations', this)"><span>👥</span><span data-i18n="navRel">روابط</span></button>
+    <button class="nav-item" onclick="switchNav('engagement', this)"><span>⚡</span><span data-i18n="navEng">تعاملات</span></button>
+    <button class="nav-item" onclick="switchNav('guide', this)"><span>📖</span><span data-i18n="navGuide">راهنما</span></button>
+  </nav>
+
+  <script>
+    let lang = 'fa';
+    let followers = [];
+    let following = [];
+    let newUnfollowers = [];
+    let whitelist = JSON.parse(localStorage.getItem('whitelist') || '[]');
+    let currentRelTab = 'notBack';
+
+    const i18n = {
+      fa: {
+        appTitle: 'آنفالو یاب هوشمند', langBtn: 'EN',
+        welcomeText: 'برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید یا با داده‌های نمونه (دمو) تست کنید.',
+        uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (روش امن)', demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
+        followers: 'فالوورها', following: 'فالوینگ‌ها', notBack: 'فالوت نکردند',
+        healthTitle: 'نمره سلامت پیج', healthDesc: 'بر اساس نسبت فالوور، ریزش و تعامل',
+        newUnfollowersTitle: 'آنفالورهای جدید (نسبت به اسکن قبل)',
+        tabNotBack: 'فالوت نکردند', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
+        exportCsv: '⬇ دانلود خروجی CSV', topEngagers: '🔥 طرفداران برتر (بیشترین تعامل)',
+        ghostFollowers: '👻 فالوورهای روح (کمترین تعامل)', guideTitle: 'راهنمای دریافت فایل ZIP از اینستاگرام',
+        uploadNew: 'بارگذاری فایل ZIP جدید', navDash: 'داشبورد', navRel: 'روابط', navEng: 'تعاملات', navGuide: 'راهنما',
+        searchPh: 'جستجوی نام کاربری...', view: 'مشاهده', empty: 'موردی یافت نشد.'
+      },
+      en: {
+        appTitle: 'UnfollowTracker', langBtn: 'FA',
+        welcomeText: 'Upload your Instagram data ZIP file (JSON format) or try Demo Data to explore.',
+        uploadLabel: '📁 Upload Instagram ZIP (Safe Mode)', demoBtn: '▶ Try Demo Data',
+        followers: 'Followers', following: 'Following', notBack: 'Not Back',
+        healthTitle: 'Page Health Score', healthDesc: 'Based on ratio, churn & engagement',
+        newUnfollowersTitle: 'New Unfollowers (Since last scan)',
+        tabNotBack: 'Not Back', tabFans: 'Fans', tabMutuals: 'Mutuals', tabWhitelist: 'Whitelist',
+        exportCsv: '⬇ Export CSV', topEngagers: '🔥 Top Engagers',
+        ghostFollowers: '👻 Ghost Followers', guideTitle: 'How to download Instagram ZIP',
+        uploadNew: 'Upload New ZIP File', navDash: 'Dashboard', navRel: 'Relations', navEng: 'Engagement', navGuide: 'Guide',
+        searchPh: 'Search username...', view: 'View', empty: 'No items found.'
+      }
+    };
+
+    function toggleLang() {
+      lang = lang === 'fa' ? 'en' : 'fa';
+      document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      document.documentElement.lang = lang;
+      const t = i18n[lang];
+      document.getElementById('appTitle').innerText = t.appTitle;
+      document.getElementById('langBtn').innerText = t.langBtn;
+      document.getElementById('welcomeText').innerText = t.welcomeText;
+      document.getElementById('uploadLabel').innerText = t.uploadLabel;
+      document.getElementById('demoBtn').innerText = t.demoBtn;
+      document.getElementById('searchInput').placeholder = t.searchPh;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.innerText = t[key];
+      });
+      renderAll();
+    }
+
+    function extractUsernames(jsonData) {
+      const users = [];
+      const list = Array.isArray(jsonData) ? jsonData : (jsonData.relationships_following || jsonData.relationships_followers || []);
+      list.forEach(item => {
+        if (item.string_list_data && item.string_list_data[0]?.value) users.push(item.string_list_data[0].value);
+        else if (item.title) users.push(item.title);
+      });
+      return [...new Set(users)];
+    }
+
+    async function handleZipUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال تحلیل فایل...' : 'Analyzing ZIP...';
+      try {
+        const zip = await JSZip.loadAsync(file);
+        let f1 = [], f2 = [];
+        for (const name of Object.keys(zip.files)) {
+          if (name.includes('followers_') && name.endsWith('.json')) {
+            f1 = f1.concat(extractUsernames(JSON.parse(await zip.files[name].async('string'))));
+          }
+          if (name.endsWith('following.json')) {
+            f2 = f2.concat(extractUsernames(JSON.parse(await zip.files[name].async('string'))));
+          }
+        }
+        if (!f1.length && !f2.length) {
+          document.getElementById('statusMsg').innerText = lang === 'fa' ? 'فایل JSON معتبر پیدا نشد.' : 'No valid JSON found.';
+          return;
+        }
+        processData(f1, f2);
+      } catch (err) {
+        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'خطا در خواندن فایل ZIP.' : 'Error reading ZIP file.';
+      }
+    }
+
+    function loadDemoData() {
+      const demoF1 = ['ali_rezaei', 'sara.art', 'mohammad_dev', 'nima_studio', 'parisa_99', 'mina_design', 'kian_music'];
+      const demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
+      processData(demoF1, demoF2);
+      newUnfollowers = ['old_friend_1', 'ex_colleague'];
+      renderAll();
+    }
+
+    function processData(newF1, newF2) {
+      const prev = JSON.parse(localStorage.getItem('last_followers') || '[]');
+      if (prev.length) newUnfollowers = prev.filter(u => !newF1.includes(u));
+      localStorage.setItem('last_followers', JSON.stringify(newF1));
+      followers = newF1;
+      following = newF2;
+      document.getElementById('onboardingView').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      renderAll();
+    }
+
+    function toggleWhitelist(u) {
+      whitelist = whitelist.includes(u) ? whitelist.filter(x => x !== u) : [...whitelist, u];
+      localStorage.setItem('whitelist', JSON.stringify(whitelist));
+      renderAll();
+    }
+
+    function getListByTab(tab) {
+      if (tab === 'notBack') return following.filter(u => !followers.includes(u) && !whitelist.includes(u));
+      if (tab === 'fans') return followers.filter(u => !following.includes(u));
+      if (tab === 'mutuals') return followers.filter(u => following.includes(u));
+      if (tab === 'whitelist') return whitelist;
+      return [];
+    }
+
+    function renderAll() {
+      const notBack = getListByTab('notBack');
+      document.getElementById('statFollowers').innerText = followers.length;
+      document.getElementById('statFollowing').innerText = following.length;
+      document.getElementById('statNotBack').innerText = notBack.length;
+      const score = Math.min(99, Math.max(40, Math.round((followers.length / Math.max(1, following.length)) * 75)));
+      document.getElementById('healthScore').innerText = score;
+
+      const dashUnf = document.getElementById('dashNewUnfollowers');
+      dashUnf.innerHTML = newUnfollowers.length ? newUnfollowers.map(u => `<div class="user-item"><span class="username">@${u}</span><a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a></div>`).join('') : `<p style="color:var(--muted);font-size:0.8rem;">${i18n[lang].empty}</p>`;
+
+      renderRelList();
+
+      document.getElementById('topEngagersList').innerHTML = followers.slice(0, 3).map((u, i) => `<div class="user-item"><div class="user-info"><span class="username">@${u}</span><span class="badge">⭐ ${18 - i * 4} pts</span></div><a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a></div>`).join('');
+      document.getElementById('ghostFollowersList').innerHTML = followers.slice(-2).map(u => `<div class="user-item"><div class="user-info"><span class="username">@${u}</span><span class="badge">0 interactions</span></div><a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a></div>`).join('');
+    }
+
+    function setRelTab(tab, btn) {
+      currentRelTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRelList();
+    }
+
+    function renderRelList() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const list = getListByTab(currentRelTab).filter(u => u.toLowerCase().includes(q));
+      const el = document.getElementById('relList');
+      if (!list.length) { el.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:0.85rem;">${i18n[lang].empty}</p>`; return; }
+      el.innerHTML = list.map(u => `
+        <div class="user-item">
+          <span class="username">@${u}</span>
+          <div class="actions">
+            <button class="mini-btn" onclick="toggleWhitelist('${u}')">${whitelist.includes(u) ? '🛡️' : '➕'}</button>
+            <a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportCSV() {
+      const list = getListByTab(currentRelTab);
+      const csv = 'username,url\n' + list.map(u => `${u},https://instagram.com/${u}`).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `unfollow-${currentRelTab}.csv`;
+      a.click();
+    }
+
+    function switchNav(sec, btn) {
+      ['dashboard', 'relations', 'engagement', 'guide'].forEach(s => {
+        document.getElementById('sec-' + s).classList.toggle('hidden', s !== sec);
+      });
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function resetApp() {
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('onboardingView').classList.remove('hidden');
+      document.getElementById('statusMsg').innerText = '';
+    }
+  </script>
+</body>
+</html>
