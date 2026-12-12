@@ -171,13 +171,20 @@
       background: rgba(15, 23, 42, 0.62); border: 1px solid var(--card-border);
       border-radius: 16px; padding: 14px; margin-bottom: 11px;
     }
-    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .post-type {
       font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.14); color: var(--primary);
     }
-    .post-cap { font-size: 0.82rem; color: var(--text); margin: 0 0 10px; line-height: 1.6; }
-    .post-metrics { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+    .post-body { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+    .post-thumb {
+      width: 72px; height: 72px; border-radius: 12px; object-fit: cover;
+      flex-shrink: 0; border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .post-main { flex: 1; min-width: 0; }
+    .post-cap { font-size: 0.82rem; color: var(--text); margin: 0 0 8px; line-height: 1.55; }
+    .post-metrics { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); }
     .post-metrics b { color: var(--text); }
     .insight-pill {
       font-size: 0.76rem; padding: 8px 11px; border-radius: 11px; line-height: 1.6;
@@ -488,9 +495,9 @@
       var demoF1 = ['ali_rezaei', 'sara.art', 'mohammad_dev', 'nima_studio', 'parisa_99', 'mina_design', 'kian_music'];
       var demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
       var demoPosts = [
-        { code: 'demo1', likes: 420, comments: 34, views: 5400, isVideo: true, caption: 'پشت صحنه ساخت انیمیشن جدید با هوش مصنوعی...', takenAt: Math.floor(Date.now()/1000) - 86400 },
-        { code: 'demo2', likes: 185, comments: 12, views: 0, isVideo: false, caption: 'معرفی ابزارهای کاربردی این هفته برای تولید محتوا', takenAt: Math.floor(Date.now()/1000) - 259200 },
-        { code: 'demo3', likes: 95, comments: 5, views: 1100, isVideo: true, caption: 'تست نورپردازی جدید استودیو', takenAt: Math.floor(Date.now()/1000) - 518400 }
+        { code: 'demo1', likes: 420, comments: 34, views: 5400, isVideo: true, caption: 'پشت صحنه ساخت انیمیشن جدید با هوش مصنوعی...', takenAt: Math.floor(Date.now()/1000) - 86400, thumb: '' },
+        { code: 'demo2', likes: 185, comments: 12, views: 0, isVideo: false, caption: 'معرفی ابزارهای کاربردی این هفته برای تولید محتوا', takenAt: Math.floor(Date.now()/1000) - 259200, thumb: '' },
+        { code: 'demo3', likes: 95, comments: 5, views: 1100, isVideo: true, caption: 'تست نورپردازی جدید استودیو', takenAt: Math.floor(Date.now()/1000) - 518400, thumb: '' }
       ];
       processData(demoF1, demoF2, demoPosts, false);
       newUnfollowers = ['old_friend_1', 'ex_colleague'];
@@ -669,14 +676,22 @@
           : (lang === 'fa' ? '📷 پست' : '📷 Post');
         var capText = p.caption ? p.caption : (lang === 'fa' ? '(بدون کپشن)' : '(No caption)');
         var linkHtml = p.code ? '<a class="mini-btn" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + i18n[lang].openPost + '</a>' : '';
+        var thumbHtml = p.thumb
+          ? '<img class="post-thumb" src="' + p.thumb + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display=\'none\'" />'
+          : '';
 
         return '<div class="post-card">' +
           '<div class="post-top"><span class="post-type">' + typeLabel + '</span>' + linkHtml + '</div>' +
-          '<p class="post-cap">' + capText + '</p>' +
-          '<div class="post-metrics">' +
-            '<span>❤️ <b>' + (p.likes || 0).toLocaleString() + '</b></span>' +
-            '<span>💬 <b>' + (p.comments || 0).toLocaleString() + '</b></span>' +
-            (p.views > 0 ? '<span>👁️ <b>' + p.views.toLocaleString() + '</b></span>' : '') +
+          '<div class="post-body">' +
+            thumbHtml +
+            '<div class="post-main">' +
+              '<p class="post-cap">' + capText + '</p>' +
+              '<div class="post-metrics">' +
+                '<span>❤️ <b>' + (p.likes || 0).toLocaleString() + '</b></span>' +
+                '<span>💬 <b>' + (p.comments || 0).toLocaleString() + '</b></span>' +
+                (p.views > 0 ? '<span>👁️ <b>' + p.views.toLocaleString() + '</b></span>' : '') +
+              '</div>' +
+            '</div>' +
           '</div>' +
           '<div class="insight-pill ' + pillClass + '">' + insight + '</div>' +
         '</div>';
