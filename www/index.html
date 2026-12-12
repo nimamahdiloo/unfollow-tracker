@@ -4,18 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>آنفالو یاب هوشمند | UnfollowTracker</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --primary: #38bdf8;
-      --danger: #f43f5e;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #0f172a; --card: #1e293b; --card-light: #334155;
+      --primary: #38bdf8; --danger: #f43f5e; --success: #10b981;
+      --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
@@ -34,9 +28,7 @@
     .stat-box span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
     .stat-box strong { font-size: 1.15rem; }
     .highlight { color: var(--danger); }
-    .success { color: var(--success); }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
-    .tabs::-webkit-scrollbar { display: none; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .tab-btn { white-space: nowrap; background: var(--card); color: var(--muted); border: none; padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #0f172a; font-weight: bold; }
     .search-input { width: 100%; background: var(--card); border: 1px solid var(--card-light); color: var(--text); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; outline: none; }
@@ -52,7 +44,8 @@
     .score-ring { width: 72px; height: 72px; border-radius: 50%; border: 6px solid var(--success); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: bold; }
     .flex-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .hidden { display: none !important; }
-    .status-text { text-align: center; font-size: 0.85rem; color: var(--primary); margin: 8px 0; }
+    .status-text { text-align: center; font-size: 0.85rem; color: var(--primary); margin: 8px 0; word-break: break-word; }
+    .error-box { color: #fda4af; font-size: 0.78rem; margin-top: 8px; text-align: center; }
   </style>
 </head>
 <body>
@@ -62,7 +55,6 @@
       <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
     </div>
 
-    <!-- Onboarding -->
     <div id="onboardingView" class="card">
       <p id="welcomeText" style="color: var(--muted); font-size: 0.9rem; margin-top: 0;">
         برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید، با اکانت خود وارد شوید یا با داده‌های نمونه تست کنید.
@@ -76,18 +68,16 @@
       </button>
       <button class="btn btn-secondary" onclick="loadDemoData()" id="demoBtn">▶ مشاهده با داده‌های نمونه (دمو)</button>
       <div id="statusMsg" class="status-text"></div>
+      <div id="errorBox" class="error-box"></div>
     </div>
 
-    <!-- Main App -->
     <div id="mainApp" class="hidden">
-      <!-- Dashboard Section -->
       <div id="sec-dashboard">
         <div class="stats-grid">
           <div class="stat-box"><span data-i18n="followers">فالوورها</span><strong id="statFollowers">0</strong></div>
           <div class="stat-box"><span data-i18n="following">فالوینگ‌ها</span><strong id="statFollowing">0</strong></div>
           <div class="stat-box"><span data-i18n="notBack">فالوت نکردند</span><strong id="statNotBack" class="highlight">0</strong></div>
         </div>
-
         <div class="card flex-row">
           <div>
             <strong data-i18n="healthTitle">نمره سلامت پیج</strong>
@@ -95,14 +85,12 @@
           </div>
           <div class="score-ring" id="healthScore">84</div>
         </div>
-
         <div class="card">
           <strong data-i18n="newUnfollowersTitle">آنفالورهای جدید (نسبت به اسکن قبل)</strong>
           <div id="dashNewUnfollowers" style="margin-top: 10px;"></div>
         </div>
       </div>
 
-      <!-- Relations Section -->
       <div id="sec-relations" class="hidden">
         <div class="tabs">
           <button class="tab-btn active" onclick="setRelTab('notBack', this)" data-i18n="tabNotBack">فالوت نکردند</button>
@@ -115,7 +103,6 @@
         <div id="relList"></div>
       </div>
 
-      <!-- Engagement Section -->
       <div id="sec-engagement" class="hidden">
         <div class="card">
           <strong data-i18n="topEngagers">🔥 طرفداران برتر (بیشترین تعامل)</strong>
@@ -127,11 +114,10 @@
         </div>
       </div>
 
-      <!-- Guide Section -->
       <div id="sec-guide" class="hidden">
         <div class="card">
           <strong data-i18n="guideTitle">راهنمای دریافت فایل ZIP از اینستاگرام</strong>
-          <ol id="guideSteps" style="font-size: 0.85rem; color: var(--muted); padding-inline-start: 18px; line-height: 1.8;">
+          <ol style="font-size: 0.85rem; color: var(--muted); padding-inline-start: 18px; line-height: 1.8;">
             <li>وارد تنظیمات اینستاگرام و بخش Accounts Center شوید.</li>
             <li>گزینه Your information and permissions را بزنید.</li>
             <li>روی Download your information بزنید و فقط Followers and following را انتخاب کنید.</li>
@@ -151,14 +137,20 @@
   </nav>
 
   <script>
-    let lang = 'fa';
-    let followers = [];
-    let following = [];
-    let newUnfollowers = [];
-    let whitelist = JSON.parse(localStorage.getItem('whitelist') || '[]');
-    let currentRelTab = 'notBack';
+    window.onerror = function(msg) {
+      var box = document.getElementById('errorBox');
+      if (box) box.innerText = 'Error: ' + msg;
+    };
 
-    const i18n = {
+    var lang = 'fa';
+    var followers = [];
+    var following = [];
+    var newUnfollowers = [];
+    var whitelist = [];
+    try { whitelist = JSON.parse(localStorage.getItem('whitelist') || '[]'); } catch(e) {}
+    var currentRelTab = 'notBack';
+
+    var i18n = {
       fa: {
         appTitle: 'آنفالو یاب هوشمند', langBtn: 'EN',
         welcomeText: 'برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید، با اکانت خود وارد شوید یا با داده‌های نمونه تست کنید.',
@@ -195,7 +187,7 @@
       lang = lang === 'fa' ? 'en' : 'fa';
       document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
       document.documentElement.lang = lang;
-      const t = i18n[lang];
+      var t = i18n[lang];
       document.getElementById('appTitle').innerText = t.appTitle;
       document.getElementById('langBtn').innerText = t.langBtn;
       document.getElementById('welcomeText').innerText = t.welcomeText;
@@ -203,32 +195,41 @@
       document.getElementById('loginBtn').innerText = t.loginBtn;
       document.getElementById('demoBtn').innerText = t.demoBtn;
       document.getElementById('searchInput').placeholder = t.searchPh;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
         if (t[key]) el.innerText = t[key];
       });
       renderAll();
     }
 
     function extractUsernames(jsonData) {
-      const users = [];
-      const list = Array.isArray(jsonData) ? jsonData : (jsonData.relationships_following || jsonData.relationships_followers || []);
-      list.forEach(item => {
-        if (item.string_list_data && item.string_list_data[0]?.value) users.push(item.string_list_data[0].value);
-        else if (item.title) users.push(item.title);
+      var users = [];
+      var list = Array.isArray(jsonData) ? jsonData : (jsonData.relationships_following || jsonData.relationships_followers || []);
+      list.forEach(function(item) {
+        if (item.string_list_data && item.string_list_data[0] && item.string_list_data[0].value) {
+          users.push(item.string_list_data[0].value);
+        } else if (item.title) {
+          users.push(item.title);
+        }
       });
-      return [...new Set(users)];
+      return Array.from(new Set(users));
     }
 
     async function handleZipUpload(e) {
-      const file = e.target.files[0];
+      var file = e.target.files[0];
       if (!file) return;
+      if (typeof JSZip === 'undefined') {
+        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'برای خواندن ZIP اینترنت (یا فیلترشکن) را وصل کنید.' : 'Internet needed to load ZIP reader.';
+        return;
+      }
       document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال تحلیل فایل...' : 'Analyzing ZIP...';
       try {
-        const zip = await JSZip.loadAsync(file);
-        let f1 = [], f2 = [];
-        for (const name of Object.keys(zip.files)) {
-          if (name.includes('followers_') && name.endsWith('.json')) {
+        var zip = await JSZip.loadAsync(file);
+        var f1 = [], f2 = [];
+        var names = Object.keys(zip.files);
+        for (var i = 0; i < names.length; i++) {
+          var name = names[i];
+          if (name.indexOf('followers_') !== -1 && name.endsWith('.json')) {
             f1 = f1.concat(extractUsernames(JSON.parse(await zip.files[name].async('string'))));
           }
           if (name.endsWith('following.json')) {
@@ -246,17 +247,18 @@
     }
 
     function loadDemoData() {
-      const demoF1 = ['ali_rezaei', 'sara.art', 'mohammad_dev', 'nima_studio', 'parisa_99', 'mina_design', 'kian_music'];
-      const demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
+      var demoF1 = ['ali_rezaei', 'sara.art', 'mohammad_dev', 'nima_studio', 'parisa_99', 'mina_design', 'kian_music'];
+      var demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
       processData(demoF1, demoF2);
       newUnfollowers = ['old_friend_1', 'ex_colleague'];
       renderAll();
     }
 
     function processData(newF1, newF2) {
-      const prev = JSON.parse(localStorage.getItem('last_followers') || '[]');
-      if (prev.length) newUnfollowers = prev.filter(u => !newF1.includes(u));
-      localStorage.setItem('last_followers', JSON.stringify(newF1));
+      var prev = [];
+      try { prev = JSON.parse(localStorage.getItem('last_followers') || '[]'); } catch(e) {}
+      if (prev.length) newUnfollowers = prev.filter(function(u) { return newF1.indexOf(u) === -1; });
+      try { localStorage.setItem('last_followers', JSON.stringify(newF1)); } catch(e) {}
       followers = newF1;
       following = newF2;
       document.getElementById('onboardingView').classList.add('hidden');
@@ -266,74 +268,75 @@
     }
 
     function toggleWhitelist(u) {
-      whitelist = whitelist.includes(u) ? whitelist.filter(x => x !== u) : [...whitelist, u];
-      localStorage.setItem('whitelist', JSON.stringify(whitelist));
+      if (whitelist.indexOf(u) !== -1) whitelist = whitelist.filter(function(x) { return x !== u; });
+      else whitelist.push(u);
+      try { localStorage.setItem('whitelist', JSON.stringify(whitelist)); } catch(e) {}
       renderAll();
     }
 
     function getListByTab(tab) {
-      if (tab === 'notBack') return following.filter(u => !followers.includes(u) && !whitelist.includes(u));
-      if (tab === 'fans') return followers.filter(u => !following.includes(u));
-      if (tab === 'mutuals') return followers.filter(u => following.includes(u));
+      if (tab === 'notBack') return following.filter(function(u) { return followers.indexOf(u) === -1 && whitelist.indexOf(u) === -1; });
+      if (tab === 'fans') return followers.filter(function(u) { return following.indexOf(u) === -1; });
+      if (tab === 'mutuals') return followers.filter(function(u) { return following.indexOf(u) !== -1; });
       if (tab === 'whitelist') return whitelist;
       return [];
     }
 
     function renderAll() {
-      const notBack = getListByTab('notBack');
+      var notBack = getListByTab('notBack');
       document.getElementById('statFollowers').innerText = followers.length;
       document.getElementById('statFollowing').innerText = following.length;
       document.getElementById('statNotBack').innerText = notBack.length;
-      const score = Math.min(99, Math.max(40, Math.round((followers.length / Math.max(1, following.length)) * 75)));
+      var score = Math.min(99, Math.max(40, Math.round((followers.length / Math.max(1, following.length)) * 75)));
       document.getElementById('healthScore').innerText = score;
 
-      const dashUnf = document.getElementById('dashNewUnfollowers');
-      dashUnf.innerHTML = newUnfollowers.length ? newUnfollowers.map(u => `<div class="user-item"><span class="username">@${u}</span><a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a></div>`).join('') : `<p style="color:var(--muted);font-size:0.8rem;">${i18n[lang].empty}</p>`;
+      var dashUnf = document.getElementById('dashNewUnfollowers');
+      dashUnf.innerHTML = newUnfollowers.length ? newUnfollowers.map(function(u) {
+        return '<div class="user-item"><span class="username">@' + u + '</span><a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank">' + i18n[lang].view + '</a></div>';
+      }).join('') : '<p style="color:var(--muted);font-size:0.8rem;">' + i18n[lang].empty + '</p>';
 
       renderRelList();
 
-      document.getElementById('topEngagersList').innerHTML = followers.slice(0, 3).map((u, i) => `<div class="user-item"><div class="user-info"><span class="username">@${u}</span><span class="badge">⭐ ${18 - i * 4} pts</span></div><a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a></div>`).join('');
-      document.getElementById('ghostFollowersList').innerHTML = followers.slice(-2).map(u => `<div class="user-item"><div class="user-info"><span class="username">@${u}</span><span class="badge">0 interactions</span></div><a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a></div>`).join('');
+      document.getElementById('topEngagersList').innerHTML = followers.slice(0, 3).map(function(u, i) {
+        return '<div class="user-item"><div class="user-info"><span class="username">@' + u + '</span><span class="badge">⭐ ' + (18 - i * 4) + ' pts</span></div><a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank">' + i18n[lang].view + '</a></div>';
+      }).join('');
+      document.getElementById('ghostFollowersList').innerHTML = followers.slice(-2).map(function(u) {
+        return '<div class="user-item"><div class="user-info"><span class="username">@' + u + '</span><span class="badge">0 interactions</span></div><a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank">' + i18n[lang].view + '</a></div>';
+      }).join('');
     }
 
     function setRelTab(tab, btn) {
       currentRelTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
       renderRelList();
     }
 
     function renderRelList() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const list = getListByTab(currentRelTab).filter(u => u.toLowerCase().includes(q));
-      const el = document.getElementById('relList');
-      if (!list.length) { el.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:0.85rem;">${i18n[lang].empty}</p>`; return; }
-      el.innerHTML = list.map(u => `
-        <div class="user-item">
-          <span class="username">@${u}</span>
-          <div class="actions">
-            <button class="mini-btn" onclick="toggleWhitelist('${u}')">${whitelist.includes(u) ? '🛡️' : '➕'}</button>
-            <a class="mini-btn" href="https://instagram.com/${u}" target="_blank">${i18n[lang].view}</a>
-          </div>
-        </div>
-      `).join('');
+      var q = document.getElementById('searchInput').value.toLowerCase();
+      var list = getListByTab(currentRelTab).filter(function(u) { return u.toLowerCase().indexOf(q) !== -1; });
+      var el = document.getElementById('relList');
+      if (!list.length) { el.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:0.85rem;">' + i18n[lang].empty + '</p>'; return; }
+      el.innerHTML = list.map(function(u) {
+        return '<div class="user-item"><span class="username">@' + u + '</span><div class="actions"><button class="mini-btn" onclick="toggleWhitelist(\'' + u + '\')">' + (whitelist.indexOf(u) !== -1 ? '🛡️' : '➕') + '</button><a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank">' + i18n[lang].view + '</a></div></div>';
+      }).join('');
     }
 
     function exportCSV() {
-      const list = getListByTab(currentRelTab);
-      const csv = 'username,url\n' + list.map(u => `${u},https://instagram.com/${u}`).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement('a');
+      var list = getListByTab(currentRelTab);
+      var csv = 'username,url\n' + list.map(function(u) { return u + ',https://instagram.com/' + u; }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv' });
+      var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `unfollow-${currentRelTab}.csv`;
+      a.download = 'unfollow-' + currentRelTab + '.csv';
       a.click();
     }
 
     function switchNav(sec, btn) {
-      ['dashboard', 'relations', 'engagement', 'guide'].forEach(s => {
+      ['dashboard', 'relations', 'engagement', 'guide'].forEach(function(s) {
         document.getElementById('sec-' + s).classList.toggle('hidden', s !== sec);
       });
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
     }
 
@@ -344,18 +347,18 @@
       document.getElementById('statusMsg').innerText = '';
     }
 
-    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
 
     async function fetchIgList(userId, type, cookie, csrfToken) {
-      let users = [];
-      let nextMaxId = '';
-      let page = 0;
-      const maxPages = 15;
+      var users = [];
+      var nextMaxId = '';
+      var page = 0;
+      var maxPages = 15;
 
       while (page < maxPages) {
-        const url = `https://www.instagram.com/api/v1/friendships/${userId}/${type}/?count=50` + (nextMaxId ? `&max_id=${nextMaxId}` : '');
-        const res = await Capacitor.Plugins.CapacitorHttp.get({
-          url,
+        var url = 'https://www.instagram.com/api/v1/friendships/' + userId + '/' + type + '/?count=50' + (nextMaxId ? '&max_id=' + nextMaxId : '');
+        var res = await Capacitor.Plugins.CapacitorHttp.get({
+          url: url,
           headers: {
             'Cookie': cookie,
             'X-IG-App-ID': '936619743392459',
@@ -364,37 +367,47 @@
           }
         });
 
-        const data = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+        var data = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
         if (!data || !data.users) break;
 
-        data.users.forEach(u => { if (u.username) users.push(u.username); });
+        data.users.forEach(function(u) { if (u.username) users.push(u.username); });
         nextMaxId = data.next_max_id;
         page++;
 
         document.getElementById('statusMsg').innerText =
           lang === 'fa'
-            ? `در حال دریافت ${type === 'followers' ? 'فالوورها' : 'فالوینگ‌ها'}... (${users.length} نفر)`
-            : `Fetching ${type}... (${users.length} users)`;
+            ? 'در حال دریافت ' + (type === 'followers' ? 'فالوورها' : 'فالوینگ‌ها') + '... (' + users.length + ' نفر)'
+            : 'Fetching ' + type + '... (' + users.length + ' users)';
 
         if (!nextMaxId) break;
         await sleep(1800);
       }
-      return [...new Set(users)];
+      return Array.from(new Set(users));
     }
 
     async function startInstagramLogin() {
-      if (!window.Capacitor || !Capacitor.Plugins.InstagramLogin) {
-        alert(lang === 'fa' ? 'این قابلیت فقط داخل اپلیکیشن اندروید فعال است.' : 'Available only inside the Android app.');
+      document.getElementById('errorBox').innerText = '';
+      if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.InstagramLogin) {
+        document.getElementById('statusMsg').innerText = lang === 'fa'
+          ? 'پلاگین لاگین شناسایی نشد (فقط داخل اپ اندروید کار می‌کند).'
+          : 'Login plugin not found.';
         return;
       }
       try {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال باز کردن صفحه ورود اینستاگرام...' : 'Opening Instagram login...';
-        const auth = await Capacitor.Plugins.InstagramLogin.openLogin();
+        var auth = await window.Capacitor.Plugins.InstagramLogin.openLogin();
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود موفق! در حال دریافت لیست‌ها...' : 'Logged in! Fetching lists...';
 
-        const f1 = await fetchIgList(auth.ds_user_id, 'followers', auth.cookie, auth.csrftoken);
+        var f1 = await fetchIgList(auth.ds_user_id, 'followers', auth.cookie, auth.csrftoken);
         await sleep(2000);
-        const f2 = await fetchIgList(auth.ds_user_id, 'following', auth.cookie, auth.csrftoken);
+        var f2 = await fetchIgList(auth.ds_user_id, 'following', auth.cookie, auth.csrftoken);
 
         processData(f1, f2);
       } catch (err) {
+        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود لغو شد یا خطایی رخ داد.' : 'Login cancelled or failed.';
+        document.getElementById('errorBox').innerText = err && err.message ? err.message : String(err);
+      }
+    }
+  </script>
+</body>
+</html>
