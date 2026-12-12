@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -27,19 +27,28 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Bundle JSZip offline
-        run: curl -sL https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js -o www/jszip.min.js
+      - name: Add Android platform & Sync Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          curl -sL https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js -o www/jszip.min.js
+          npx cap sync android
 
-      - name: Sync Capacitor Android
-        run: npx cap sync android
+      - name: Copy Native WebView Login Plugin
+        run: |
+          mkdir -p android/app/src/main/java/com/nima/unfollowtracker
+          cp native/InstagramLoginPlugin.java android/app/src/main/java/com/nima/unfollowtracker/
+          cp native/MainActivity.java android/app/src/main/java/com/nima/unfollowtracker/
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
 
       - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        working-directory: ./android
+        run: ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: UnfollowTracker-APK
