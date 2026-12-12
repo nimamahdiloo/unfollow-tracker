@@ -44,28 +44,17 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      - name: Use fixed debug keystore
-        run: |
-          mkdir -p ~/.android
-          if [ -f "native/debug.keystore" ]; then
-            cp native/debug.keystore ~/.android/debug.keystore
-          else
-            keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-
-      - name: Build Debug APK
+      - name: Build Debug APK with Fixed Keystore
         working-directory: ./android
-        run: ./gradlew assembleDebug
+        run: |
+          ./gradlew assembleDebug \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/native/debug.keystore" \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: UnfollowTracker-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload Debug Keystore
-        if: hashFiles('native/debug.keystore') == ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-keystore
-          path: ~/.android/debug.keystore
