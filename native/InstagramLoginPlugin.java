@@ -2,6 +2,7 @@ package com.nima.unfollowtracker;
 import android.app.Dialog;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -38,43 +39,26 @@ public class InstagramLoginPlugin extends Plugin {
                     ViewGroup.LayoutParams.MATCH_PARENT
             ));
 
-            WebSettings settings = webView.getSettings();
-            settings.setJavaScriptEnabled(true);
-            settings.setDomStorageEnabled(true);
-            settings.setDatabaseEnabled(true);
-
+            setupWebView(webView);
             CookieManager cookieManager = CookieManager.getInstance();
             cookieManager.setAcceptCookie(true);
             cookieManager.setAcceptThirdPartyCookies(webView, true);
 
             webView.addJavascriptInterface(new Object() {
                 @JavascriptInterface
+                public void onProgress(String msg) {
+                    JSObject p = new JSObject();
+                    p.put("message", msg);
+                    notifyListeners("syncProgress", p);
+                }
+
+                @JavascriptInterface
                 public void onSuccess(String jsonStr) {
                     if (isResolved) return;
                     isResolved = true;
                     getActivity().runOnUiThread(() -> {
-                        try {
-                            dialog.dismiss();
-                            JSONObject obj = new JSONObject(jsonStr);
-                            JSONArray f1 = obj.optJSONArray("followers");
-                            JSONArray f2 = obj.optJSONArray("following");
-
-                            JSArray jsF1 = new JSArray();
-                            if (f1 != null) {
-                                for (int i = 0; i < f1.length(); i++) jsF1.put(f1.getString(i));
-                            }
-                            JSArray jsF2 = new JSArray();
-                            if (f2 != null) {
-                                for (int i = 0; i < f2.length(); i++) jsF2.put(f2.getString(i));
-                            }
-
-                            JSObject ret = new JSObject();
-                            ret.put("followers", jsF1);
-                            ret.put("following", jsF2);
-                            call.resolve(ret);
-                        } catch (Exception e) {
-                            call.reject("Parse error: " + e.getMessage());
-                        }
+                        dialog.dismiss();
+                        resolveWithJson(call, jsonStr);
                     });
                 }
 
@@ -102,7 +86,7 @@ public class InstagramLoginPlugin extends Plugin {
                         if (!dsUserId.isEmpty() && !csrfToken.isEmpty()) {
                             isFetching = true;
                             new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                                injectFetchScript(view, dsUserId, csrfToken);
+                                injectFetchScript(view, dsUserId, csrfToken, true);
                             }, 2000);
                         }
                     }
@@ -122,15 +106,144 @@ public class InstagramLoginPlugin extends Plugin {
         });
     }
 
-    private void injectFetchScript(WebView view, String userId, String csrfToken) {
-        String js = "(async function() {" +
-                "try {" +
+    @PluginMethod
+    public void silentSync(PluginCall call) {
+        CookieManager cookieManager = CookieManager.getInstance();
+        String cookies = cookieManager.getCookie("https://www.instagram.com");
+        if (cookies == null || !cookies.contains("sessionid=") || !cookies.contains("ds_user_id=")) {
+            call.reject("NEED_LOGIN");
+            return;
+        }
+
+        String dsUserId = extractCookie(cookies, "ds_user_id");
+        String csrfToken = extractCookie(cookies, "csrftoken");
+        if (dsUserId.isEmpty() || csrfToken.isEmpty()) {
+            call.reject("NEED_LOGIN");
+            return;
+        }
+
+        isFetching = false;
+        isResolved = false;
+
+        getActivity().runOnUiThread(() -> {
+            ViewGroup rootView = (ViewGroup) getActivity().findViewById(android.R.id.content);
+            WebView hiddenWebView = new WebView(getActivity());
+            hiddenWebView.setLayoutParams(new ViewGroup.LayoutParams(1, 1));
+            hiddenWebView.setVisibility(View.INVISIBLE);
+
+            setupWebView(hiddenWebView);
+            cookieManager.setAcceptCookie(true);
+            cookieManager.setAcceptThirdPartyCookies(hiddenWebView, true);
+
+            Runnable cleanup = () -> {
+                try {
+                    rootView.removeView(hiddenWebView);
+                    hiddenWebView.destroy();
+                } catch (Exception ignored) {}
+            };
+
+            hiddenWebView.addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public void onProgress(String msg) {
+                    JSObject p = new JSObject();
+                    p.put("message", msg);
+                    notifyListeners("syncProgress", p);
+                }
+
+                @JavascriptInterface
+                public void onSuccess(String jsonStr) {
+                    if (isResolved) return;
+                    isResolved = true;
+                    getActivity().runOnUiThread(() -> {
+                        cleanup.run();
+                        resolveWithJson(call, jsonStr);
+                    });
+                }
+
+                @JavascriptInterface
+                public void onError(String errMsg) {
+                    if (isResolved) return;
+                    isResolved = true;
+                    getActivity().runOnUiThread(() -> {
+                        cleanup.run();
+                        call.reject(errMsg);
+                    });
+                }
+            }, "IgBridge");
+
+            hiddenWebView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    super.onPageFinished(view, url);
+                    if (isFetching || isResolved) return;
+
+                    if (url != null && url.contains("/accounts/login")) {
+                        isResolved = true;
+                        cleanup.run();
+                        call.reject("NEED_LOGIN");
+                        return;
+                    }
+
+                    isFetching = true;
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        injectFetchScript(view, dsUserId, csrfToken, false);
+                    }, 1200);
+                }
+            });
+
+            rootView.addView(hiddenWebView);
+            hiddenWebView.loadUrl("https://www.instagram.com/");
+        });
+    }
+
+    private void setupWebView(WebView webView) {
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+    }
+
+    private void resolveWithJson(PluginCall call, String jsonStr) {
+        try {
+            JSONObject obj = new JSONObject(jsonStr);
+            JSONArray f1 = obj.optJSONArray("followers");
+            JSONArray f2 = obj.optJSONArray("following");
+
+            JSArray jsF1 = new JSArray();
+            if (f1 != null) {
+                for (int i = 0; i < f1.length(); i++) jsF1.put(f1.getString(i));
+            }
+            JSArray jsF2 = new JSArray();
+            if (f2 != null) {
+                for (int i = 0; i < f2.length(); i++) jsF2.put(f2.getString(i));
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("followers", jsF1);
+            ret.put("following", jsF2);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Parse error: " + e.getMessage());
+        }
+    }
+
+    private void injectFetchScript(WebView view, String userId, String csrfToken, boolean showOverlay) {
+        String overlayCode = showOverlay ?
                 "  var ov = document.createElement('div');" +
                 "  ov.id = 'ut-overlay';" +
                 "  ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(9,13,22,0.96);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;direction:rtl;';" +
-                "  ov.innerHTML = '<div style=\"font-size:2.2rem;margin-bottom:12px;\">⏳</div><h3 style=\"margin:0 0 8px;color:#38bdf8;\">در حال همگام‌سازی...</h3><p id=\"ut-msg\" style=\"margin:0;color:#cbd5e1;font-size:14px;line-height:1.7;\">در حال دریافت لیست فالوورها و فالوینگ‌ها... لطفاً صفحه را نبندید.</p>';" +
-                "  document.body.appendChild(ov);" +
-                "  var msgEl = document.getElementById('ut-msg');" +
+                "  ov.innerHTML = '<div style=\"font-size:2.2rem;margin-bottom:12px;\">⏳</div><h3 style=\"margin:0 0 8px;color:#38bdf8;\">در حال همگام‌سازی...</h3><p id=\"ut-msg\" style=\"margin:0;color:#cbd5e1;font-size:14px;line-height:1.7;\">در حال دریافت لیست فالوورها و فالوینگ‌ها...</p>';" +
+                "  document.body.appendChild(ov);"
+                : "";
+
+        String js = "(async function() {" +
+                "try {" +
+                overlayCode +
+                "  function report(t) {" +
+                "    var el = document.getElementById('ut-msg');" +
+                "    if (el) el.innerText = t;" +
+                "    try { IgBridge.onProgress(t); } catch(e) {}" +
+                "  }" +
                 "  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }" +
                 "  function randDelay(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }" +
                 "  async function fetchList(type) {" +
@@ -149,10 +262,11 @@ public class InstagramLoginPlugin extends Plugin {
                 "          'X-Requested-With': 'XMLHttpRequest'" +
                 "        }" +
                 "      });" +
+                "      if (res.status === 401 || res.status === 403) throw new Error('NEED_LOGIN');" +
                 "      if (res.status === 429) {" +
                 "        if (retries < 2) {" +
                 "          retries++;" +
-                "          msgEl.innerText = 'محدودیت موقت اینستاگرام؛ صبر هوشمند ۱۰ ثانیه‌ای (تلاش ' + retries + ' از ۲)...';" +
+                "          report('محدودیت موقت اینستاگرام؛ صبر ۱۰ ثانیه‌ای (تلاش ' + retries + ' از ۲)...');" +
                 "          await sleep(10000);" +
                 "          continue;" +
                 "        }" +
@@ -165,7 +279,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "      if (data && data.users) {" +
                 "        data.users.forEach(function(u){ if (u.username) users.push(u.username.trim().toLowerCase()); });" +
                 "      }" +
-                "      msgEl.innerText = 'در حال دریافت ' + (type === 'followers' ? 'فالوورها' : 'فالوینگ‌ها') + ': ' + users.length + ' نفر...';" +
+                "      report('در حال دریافت ' + (type === 'followers' ? 'فالوورها' : 'فالوینگ‌ها') + ': ' + users.length + ' نفر...');" +
                 "      maxId = data.next_max_id;" +
                 "      page++;" +
                 "      if (!maxId) break;" +
@@ -173,8 +287,9 @@ public class InstagramLoginPlugin extends Plugin {
                 "    }" +
                 "    return Array.from(new Set(users));" +
                 "  }" +
+                "  report('در حال اتصال در پس‌زمینه...');" +
                 "  var f1 = await fetchList('followers');" +
-                "  await sleep(randDelay(2200, 3800));" +
+                "  await sleep(randDelay(2000, 3400));" +
                 "  var f2 = await fetchList('following');" +
                 "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2 }));" +
                 "} catch (e) {" +
