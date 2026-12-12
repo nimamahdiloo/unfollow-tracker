@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>آنفالو یاب هوشمند | UnfollowTracker</title>
+  <title>UnfollowTracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -102,12 +102,13 @@
     .top-bar h1 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text); }
     .brand-sub { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 1px; }
     .top-actions { display: flex; align-items: center; gap: 6px; }
-    .icon-btn {
+    .icon-btn, .lang-select {
       background: var(--card); color: var(--neon);
       border: 1px solid var(--card-border);
-      padding: 7px 10px; border-radius: 10px; font-size: 0.76rem; cursor: pointer;
-      font-weight: 700; display: flex; align-items: center; gap: 4px;
+      padding: 7px 9px; border-radius: 10px; font-size: 0.74rem; cursor: pointer;
+      font-weight: 700; display: flex; align-items: center; gap: 4px; outline: none;
     }
+    .lang-select option { background: #070d08; color: #f0fdf4; }
     .icon-btn:active { transform: scale(0.95); }
     .icon-btn.spinning { opacity: 0.55; pointer-events: none; }
 
@@ -136,10 +137,7 @@
     }
     .card-title { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; display: block; color: var(--text); }
     .card-sub { font-size: 0.74rem; color: var(--muted); margin: 0; line-height: 1.65; }
-    .last-sync {
-      text-align: center; font-size: 0.72rem; color: var(--muted);
-      margin: -4px 0 12px;
-    }
+    .last-sync { text-align: center; font-size: 0.72rem; color: var(--muted); margin: -4px 0 12px; }
     .active-account-pill {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(163, 230, 53, 0.1); border: 1px solid rgba(163, 230, 53, 0.3);
@@ -236,7 +234,7 @@
       background: var(--card); border: 1px solid var(--card-border);
       border-radius: 13px; padding: 11px 13px; margin-bottom: 10px;
     }
-    .safe-bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; margin-bottom: 7px; }
+    .safe-bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; margin-bottom: 7px; gap: 8px; }
     .safe-bar-track { height: 7px; border-radius: 999px; background: rgba(163, 230, 53, 0.12); overflow: hidden; }
     .safe-bar-fill { height: 100%; background: var(--neon-grad); border-radius: 999px; transition: width 0.3s ease; }
     .safe-bar-fill.warn { background: var(--danger); }
@@ -412,14 +410,14 @@
   <!-- Splash Screen -->
   <div id="splashScreen" class="splash-screen">
     <div class="splash-logo">⚡</div>
-    <h2 class="splash-title">آنفالو یاب هوشمند</h2>
-    <span class="splash-sub">UNFOLLOW TRACKER</span>
+    <h2 class="splash-title" id="splashTitle">UnfollowTracker</h2>
+    <span class="splash-sub">INSTAGRAM ANALYTICS</span>
   </div>
 
   <!-- PIN Lock Screen -->
   <div id="pinLockScreen" class="pin-screen hidden">
     <div class="splash-logo" style="width:58px;height:58px;font-size:1.6rem;">🔒</div>
-    <h3 id="pinTitle" style="margin:0;color:var(--neon-bright);">رمز ۴ رقمی را وارد کنید</h3>
+    <h3 id="pinTitle" style="margin:0;color:var(--neon-bright);">Enter 4-digit PIN</h3>
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
     </div>
@@ -445,36 +443,39 @@
       <div class="brand">
         <div class="brand-icon">⚡</div>
         <div>
-          <h1 id="appTitle">آنفالو یاب هوشمند</h1>
-          <span class="brand-sub" id="appSub">تحلیلگر امن و دقیق اینستاگرام</span>
+          <h1 id="appTitle">UnfollowTracker</h1>
+          <span class="brand-sub" id="appSub">Safe Instagram Analytics</span>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn hidden" onclick="refreshData()" id="refreshBtn" title="بروزرسانی">🔄</button>
-        <button class="icon-btn" onclick="openSettingsModal()" id="settingsBtn" title="تنظیمات و اکانت‌ها">⚙️</button>
-        <button class="icon-btn" onclick="toggleLang()" id="langBtn">EN</button>
+        <button class="icon-btn hidden" onclick="refreshData()" id="refreshBtn">🔄</button>
+        <button class="icon-btn" onclick="openSettingsModal()" id="settingsBtn">⚙️</button>
+        <select class="lang-select" id="langSelect" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="fa">🌐 فارسی</option>
+          <option value="es">🌐 ES</option>
+          <option value="ar">🌐 العربية</option>
+          <option value="tr">🌐 TR</option>
+          <option value="fr">🌐 FR</option>
+        </select>
       </div>
     </div>
 
     <div id="syncBanner" class="sync-banner hidden">
       <span class="sync-dot"></span>
-      <span id="syncBannerText">در حال همگام‌سازی در پس‌زمینه...</span>
+      <span id="syncBannerText"></span>
     </div>
 
     <div id="onboardingView" class="card">
-      <span class="hero-badge" id="heroBadge">🛡️ بدون نیاز به رمز در روش امن</span>
-      <h2 class="hero-title" id="heroTitle">کنترل کامل فالوورها و آنفالورها</h2>
-      <p class="hero-desc" id="welcomeText">
-        با اکانت اینستاگرام خود وارد شوید یا فایل ZIP خروجی را آپلود کنید تا لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.
-      </p>
-      <button class="btn btn-login" onclick="startInstagramLogin()" id="loginBtn">
-        🔐 ورود خودکار با اینستاگرام (WebView)
-      </button>
+      <span class="hero-badge" id="heroBadge"></span>
+      <h2 class="hero-title" id="heroTitle"></h2>
+      <p class="hero-desc" id="welcomeText"></p>
+      <button class="btn btn-login" onclick="startInstagramLogin()" id="loginBtn"></button>
       <label class="btn btn-primary">
-        <span id="uploadLabel">📁 آپلود فایل ZIP اینستاگرام (روش امن)</span>
+        <span id="uploadLabel"></span>
         <input type="file" accept=".zip" onchange="handleZipUpload(event)" hidden />
       </label>
-      <button class="btn btn-secondary" onclick="loadDemoData()" id="demoBtn">▶ مشاهده با داده‌های نمونه (دمو)</button>
+      <button class="btn btn-secondary" onclick="loadDemoData()" id="demoBtn"></button>
       <div id="statusMsg" class="status-text"></div>
       <div id="errorBox" class="error-box"></div>
     </div>
@@ -487,15 +488,15 @@
 
       <div id="sec-dashboard">
         <div class="stats-grid">
-          <div class="stat-box"><span data-i18n="followers">فالوورها</span><strong id="statFollowers" class="accent-text">0</strong></div>
-          <div class="stat-box"><span data-i18n="following">فالوینگ‌ها</span><strong id="statFollowing">0</strong></div>
-          <div class="stat-box"><span data-i18n="notBack">فالوت نکردند</span><strong id="statNotBack" class="highlight">0</strong></div>
+          <div class="stat-box"><span data-i18n="followers"></span><strong id="statFollowers" class="accent-text">0</strong></div>
+          <div class="stat-box"><span data-i18n="following"></span><strong id="statFollowing">0</strong></div>
+          <div class="stat-box"><span data-i18n="notBack"></span><strong id="statNotBack" class="highlight">0</strong></div>
         </div>
 
         <div class="card flex-row">
           <div>
-            <strong class="card-title" data-i18n="healthTitle">نمره سلامت پیج</strong>
-            <p class="card-sub" data-i18n="healthDesc">بر اساس نسبت فالوور به فالوینگ و پایداری</p>
+            <strong class="card-title" data-i18n="healthTitle"></strong>
+            <p class="card-sub" data-i18n="healthDesc"></p>
           </div>
           <div class="ring-wrap">
             <svg viewBox="0 0 80 80">
@@ -506,36 +507,36 @@
           </div>
         </div>
 
-        <button class="btn btn-primary" onclick="openStoryCardModal()" data-i18n="storyBtn">📸 ساخت کارت گزارش برای استوری</button>
+        <button class="btn btn-primary" onclick="openStoryCardModal()" data-i18n="storyBtn"></button>
 
         <div class="card">
-          <strong class="card-title" data-i18n="growthTitle">📈 نمودار واقعی روند فالوورها</strong>
-          <p class="card-sub" id="growthSubText" data-i18n="growthDesc">بر اساس تاریخچه اسکن‌های ذخیره‌شده شما</p>
+          <strong class="card-title" data-i18n="growthTitle"></strong>
+          <p class="card-sub" data-i18n="growthDesc"></p>
           <div class="chart-bars" id="growthChart"></div>
         </div>
 
         <div class="card">
-          <strong class="card-title" data-i18n="newFollowersTitle">🎉 فالوورهای جدید (نسبت به اسکن قبل)</strong>
+          <strong class="card-title" data-i18n="newFollowersTitle"></strong>
           <div id="dashNewFollowers" style="margin-top: 12px;"></div>
         </div>
 
         <div class="card">
-          <strong class="card-title" data-i18n="newUnfollowersTitle">🚨 آنفالورهای جدید (نسبت به اسکن قبل)</strong>
+          <strong class="card-title" data-i18n="newUnfollowersTitle"></strong>
           <div id="dashNewUnfollowers" style="margin-top: 12px;"></div>
         </div>
       </div>
 
       <div id="sec-relations" class="hidden">
         <div class="tabs">
-          <button class="tab-btn active" onclick="setRelTab('notBack', this)" data-i18n="tabNotBack">فالوت نکردند</button>
-          <button class="tab-btn" onclick="setRelTab('pending', this)" data-i18n="tabPending">درخواست‌های معلق</button>
-          <button class="tab-btn" onclick="setRelTab('fans', this)" data-i18n="tabFans">طرفداران</button>
-          <button class="tab-btn" onclick="setRelTab('mutuals', this)" data-i18n="tabMutuals">متقابل</button>
-          <button class="tab-btn" onclick="setRelTab('whitelist', this)" data-i18n="tabWhitelist">لیست سفید</button>
+          <button class="tab-btn active" onclick="setRelTab('notBack', this)" data-i18n="tabNotBack"></button>
+          <button class="tab-btn" onclick="setRelTab('pending', this)" data-i18n="tabPending"></button>
+          <button class="tab-btn" onclick="setRelTab('fans', this)" data-i18n="tabFans"></button>
+          <button class="tab-btn" onclick="setRelTab('mutuals', this)" data-i18n="tabMutuals"></button>
+          <button class="tab-btn" onclick="setRelTab('whitelist', this)" data-i18n="tabWhitelist"></button>
         </div>
         <div id="safeUnfollowArea" class="hidden"></div>
-        <input type="text" id="searchInput" class="search-input" placeholder="جستجوی نام کاربری..." oninput="renderRelList()" />
-        <button class="btn btn-outline" onclick="exportCSV()" data-i18n="exportCsv">⬇ دانلود خروجی CSV</button>
+        <input type="text" id="searchInput" class="search-input" oninput="renderRelList()" />
+        <button class="btn btn-outline" onclick="exportCSV()" data-i18n="exportCsv"></button>
         <div id="pendingZipArea" class="hidden"></div>
         <div id="relList"></div>
       </div>
@@ -543,37 +544,31 @@
       <div id="sec-engagement" class="hidden">
         <div class="card">
           <div id="proAccountBadge"></div>
-          <strong class="card-title" data-i18n="contentTitle">⚡ تحلیل محتوا به زبان ساده</strong>
-          <p class="card-sub" data-i18n="contentSub">خلاصه عملکرد ۱۲ پست و ریلز اخیر پیج شما بدون نمودارهای پیچیده</p>
+          <strong class="card-title" data-i18n="contentTitle"></strong>
+          <p class="card-sub" data-i18n="contentSub"></p>
           <div id="contentSummary"></div>
         </div>
         <div class="card">
-          <strong class="card-title" data-i18n="recentPostsTitle">🎬 پست‌ها و ریلزهای اخیر</strong>
+          <strong class="card-title" data-i18n="recentPostsTitle"></strong>
           <div id="postsList" style="margin-top: 12px;"></div>
         </div>
       </div>
 
       <div id="sec-guide" class="hidden">
         <div class="card">
-          <strong class="card-title" data-i18n="guideTitle">📖 راهنمای دریافت فایل ZIP از اینستاگرام</strong>
-          <ol class="guide-list">
-            <li>وارد تنظیمات اینستاگرام و بخش <b>Accounts Center</b> شوید.</li>
-            <li>گزینه <b>Your information and permissions</b> را انتخاب کنید.</li>
-            <li>روی <b>Export your information</b> بزنید و گزینه <b>Export to device</b> را انتخاب کنید.</li>
-            <li>فقط تیک <b>Followers and following</b> را بزنید.</li>
-            <li>بازه زمانی را روی <b>All time</b> و فرمت را حتماً روی <b>JSON</b> بگذارید و دانلود کنید.</li>
-          </ol>
-          <button class="btn btn-primary" onclick="resetApp()" data-i18n="uploadNew">آپلود فایل جدید / بازگشت به شروع</button>
+          <strong class="card-title" data-i18n="guideTitle"></strong>
+          <ol class="guide-list" id="mainGuideList"></ol>
+          <button class="btn btn-primary" onclick="resetApp()" data-i18n="uploadNew"></button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Settings, Multi-Account & PIN Modal -->
+  <!-- Settings Modal -->
   <div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSettingsModal()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 class="modal-title" id="settingsModalTitle">⚙️ اکانت‌ها و امنیت</h3>
+        <h3 class="modal-title" id="settingsModalTitle"></h3>
         <button class="close-btn" onclick="closeSettingsModal()">✕</button>
       </div>
       <div id="settingsModalBody"></div>
@@ -584,20 +579,20 @@
   <div id="storyModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeStoryModal()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 class="modal-title" id="storyModalTitle">📸 کارت گزارش استوری</h3>
+        <h3 class="modal-title" id="storyModalTitle"></h3>
         <button class="close-btn" onclick="closeStoryModal()">✕</button>
       </div>
       <img id="storyPreviewImg" class="story-preview" alt="Story Card" />
       <canvas id="storyCanvas" width="1080" height="1920" class="hidden"></canvas>
-      <button class="btn btn-login" onclick="downloadStoryCard()" id="downloadStoryBtn">⬇ ذخیره تصویر کارت</button>
+      <button class="btn btn-login" onclick="downloadStoryCard()" id="downloadStoryBtn"></button>
     </div>
   </div>
 
-  <!-- Post Detail Modal (for Business/Creator accounts) -->
+  <!-- Post Detail Modal -->
   <div id="postDetailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePostDetail()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 class="modal-title" id="modalPostTitle">📊 تحلیل تخصصی پست</h3>
+        <h3 class="modal-title" id="modalPostTitle"></h3>
         <button class="close-btn" onclick="closePostDetail()">✕</button>
       </div>
       <div id="modalPostBody"></div>
@@ -605,10 +600,10 @@
   </div>
 
   <nav id="bottomNav" class="bottom-nav hidden">
-    <button class="nav-item active" id="nav-dashboard" onclick="switchNav('dashboard', this)"><span>📊</span><span data-i18n="navDash">داشبورد</span></button>
-    <button class="nav-item" id="nav-relations" onclick="switchNav('relations', this)"><span>👥</span><span data-i18n="navRel">روابط</span></button>
-    <button class="nav-item" id="nav-engagement" onclick="switchNav('engagement', this)"><span>⚡</span><span data-i18n="navEng">محتوا</span></button>
-    <button class="nav-item" id="nav-guide" onclick="switchNav('guide', this)"><span>📖</span><span data-i18n="navGuide">راهنما</span></button>
+    <button class="nav-item active" id="nav-dashboard" onclick="switchNav('dashboard', this)"><span>📊</span><span data-i18n="navDash"></span></button>
+    <button class="nav-item" id="nav-relations" onclick="switchNav('relations', this)"><span>👥</span><span data-i18n="navRel"></span></button>
+    <button class="nav-item" id="nav-engagement" onclick="switchNav('engagement', this)"><span>⚡</span><span data-i18n="navEng"></span></button>
+    <button class="nav-item" id="nav-guide" onclick="switchNav('guide', this)"><span>📖</span><span data-i18n="navGuide"></span></button>
   </nav>
 
   <script>
@@ -617,7 +612,7 @@
       if (box) box.innerText = 'Error: ' + msg;
     };
 
-    var lang = 'fa';
+    var lang = 'en';
     var activeAccount = '';
     var followers = [];
     var following = [];
@@ -634,41 +629,13 @@
     var safeClicks = [];
     var currentRelTab = 'notBack';
     var isSyncing = false;
-
-    // PIN state
-    var pinMode = 'unlock'; // 'unlock' | 'set'
+    var pinMode = 'unlock';
     var pinBuffer = '';
 
     var i18n = {
-      fa: {
-        appTitle: 'آنفالو یاب هوشمند', appSub: 'تحلیلگر امن و دقیق اینستاگرام', langBtn: 'EN',
-        heroBadge: '🛡️ بدون نیاز به رمز در روش امن',
-        heroTitle: 'کنترل کامل فالوورها و آنفالورها',
-        welcomeText: 'با اکانت اینستاگرام خود وارد شوید یا فایل ZIP خروجی را آپلود کنید تا لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.',
-        uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (روش امن)',
-        loginBtn: '🔐 ورود خودکار با اینستاگرام (WebView)',
-        demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
-        followers: 'فالوورها', following: 'فالوینگ‌ها', notBack: 'فالوت نکردند',
-        healthTitle: 'نمره سلامت پیج', healthDesc: 'بر اساس نسبت فالوور به فالوینگ و پایداری',
-        storyBtn: '📸 ساخت کارت گزارش برای استوری',
-        growthTitle: '📈 نمودار واقعی روند فالوورها', growthDesc: 'بر اساس تاریخچه اسکن‌های ذخیره‌شده شما',
-        newFollowersTitle: '🎉 فالوورهای جدید (نسبت به اسکن قبل)',
-        newUnfollowersTitle: '🚨 آنفالورهای جدید (نسبت به اسکن قبل)',
-        tabNotBack: 'فالوت نکردند', tabPending: 'درخواست‌های معلق', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
-        exportCsv: '⬇ دانلود خروجی CSV',
-        contentTitle: '⚡ تحلیل محتوا به زبان ساده',
-        contentSub: 'خلاصه عملکرد ۱۲ پست و ریلز اخیر پیج شما بدون نمودارهای پیچیده',
-        recentPostsTitle: '🎬 پست‌ها و ریلزهای اخیر',
-        guideTitle: '📖 راهنمای دریافت فایل ZIP از اینستاگرام',
-        uploadNew: 'آپلود فایل جدید / بازگشت به شروع', navDash: 'داشبورد', navRel: 'روابط', navEng: 'محتوا', navGuide: 'راهنما',
-        searchPh: 'جستجوی نام کاربری...', view: 'پروفایل', openPost: 'مشاهده پست', detailsBtn: '📊 مشاهده جزئیات', empty: 'موردی یافت نشد.',
-        noPosts: 'هنوز پستی دریافت نشده. یک بار دکمه رفرش (🔄) بالای صفحه را بزنید.',
-        pendingBadge: 'در انتظار تایید',
-        proBadgeText: '💼 پیج حرفه‌ای (تحلیل جزئیات فعال است)',
-        lastSyncPrefix: 'آخرین بروزرسانی: '
-      },
       en: {
-        appTitle: 'UnfollowTracker', appSub: 'Safe Instagram Analytics', langBtn: 'FA',
+        dir: 'ltr', locale: 'en-US',
+        appTitle: 'UnfollowTracker', appSub: 'Safe Instagram Analytics',
         heroBadge: '🛡️ No password needed in Safe Mode',
         heroTitle: 'Full Control of Your Followers',
         welcomeText: 'Log in with Instagram or upload your ZIP export (JSON) to see who doesn\'t follow you back.',
@@ -687,14 +654,385 @@
         contentSub: 'Easy-to-read summary of your last 12 posts & reels',
         recentPostsTitle: '🎬 Recent Posts & Reels',
         guideTitle: '📖 How to download Instagram ZIP',
-        uploadNew: 'Upload New File / Start Screen', navDash: 'Dashboard', navRel: 'Relations', navEng: 'Content', navGuide: 'Guide',
-        searchPh: 'Search username...', view: 'Profile', openPost: 'Open Post', detailsBtn: '📊 View Details', empty: 'No items found.',
-        noPosts: 'No posts loaded yet. Tap the refresh (🔄) button at the top.',
-        pendingBadge: 'Pending approval',
-        proBadgeText: '💼 Professional Account (Deep Details Active)',
-        lastSyncPrefix: 'Last sync: '
+        uploadNew: 'Upload New File / Start Screen',
+        navDash: 'Dashboard', navRel: 'Relations', navEng: 'Content', navGuide: 'Guide',
+        searchPh: 'Search username...', view: 'Profile', openPost: 'Open Post', detailsBtn: '📊 View Details',
+        empty: 'No items found.', noPosts: 'No posts loaded yet. Tap refresh (🔄) at the top.',
+        pendingBadge: 'Pending approval', newFollowerBadge: 'New follower', newUnfollowerBadge: 'New unfollower',
+        checkedBadge: '✓ Checked', proBadgeText: '💼 Professional Account (Deep Details Active)',
+        lastSyncPrefix: 'Last sync: ', today: 'Today',
+        settingsTitle: '⚙️ Accounts & Security', manageAccs: '👥 Manage Accounts', noSavedAccs: 'No saved accounts yet.',
+        activeLbl: '✓ Active', selectBtn: 'Select', addAccBtn: '➕ Add Another Instagram Account',
+        pinSection: '🔒 App PIN Lock (4-digit)', changePinBtn: '🔑 Change 4-digit PIN',
+        disablePinBtn: '🔓 Disable PIN Lock', enablePinBtn: '🔒 Enable 4-digit PIN Lock',
+        logoutBtn: '🚪 Log Out of Instagram',
+        pinSetTitle: 'Choose a 4-digit PIN', pinUnlockTitle: 'Enter your 4-digit PIN', pinWrong: 'Incorrect PIN!',
+        storyModalTitle: '📸 Story Report Card', downloadStoryBtn: '⬇ Save Story Image',
+        safeLimitLabel: 'Safe hourly unfollow limit:', clearChecks: 'Clear',
+        safeWarn: 'Hourly limit reached; wait 1 hour to stay safe.',
+        pendingZipTitle: '📦 Pending Requests ZIP Reader',
+        pendingZipDesc: 'Instagram only includes pending follow requests in its ZIP export. Upload your ZIP file right here:',
+        pendingZipBtn: '📁 Select & Upload Instagram ZIP',
+        guideSteps: [
+          'Open Instagram Settings &gt; <b>Accounts Center</b>.',
+          'Tap <b>Your information and permissions</b>.',
+          'Select <b>Export your information</b> &gt; <b>Export to device</b>.',
+          'Select only <b>Followers and following</b>.',
+          'Set date range to <b>All time</b> and format to <b>JSON</b>, then download.'
+        ],
+        avgEngLbl: 'Avg Engagement', erLbl: 'Engagement Rate', avgViewsLbl: 'Avg Reel Views: ',
+        likesLbl: 'Likes', commentsLbl: 'Comments', viewsLbl: 'Views', sharesLbl: 'Shares', savesLbl: 'Saves',
+        postErLbl: 'Post ER', vsAvgLbl: 'vs Average', modalPostTitle: '📊 Post Deep Insights',
+        noCap: '(No caption)', reelLbl: '🎬 Reel / Video', postLbl: '📷 Post',
+        syncingBg: 'Syncing in background...', syncDone: '✅ Updated successfully.', syncErr: 'Sync error: ',
+        openingIg: 'Opening Instagram...', loginFail: 'Login cancelled or failed.',
+        analyzingZip: 'Analyzing ZIP...', zipErr: 'Error reading ZIP file.', noJsonErr: 'No valid JSON found.',
+        pendingNotFound: '❌ pending_follow_requests.json not found in this ZIP (ensure JSON format).',
+        pendingEmpty: '✅ File checked; you have no pending follow requests.',
+        pendingFound: '✅ Saved pending requests: '
+      },
+      fa: {
+        dir: 'rtl', locale: 'fa-IR',
+        appTitle: 'آنفالو یاب هوشمند', appSub: 'تحلیلگر امن و دقیق اینستاگرام',
+        heroBadge: '🛡️ بدون نیاز به رمز در روش امن',
+        heroTitle: 'کنترل کامل فالوورها و آنفالورها',
+        welcomeText: 'با اکانت اینستاگرام خود وارد شوید یا فایل ZIP خروجی را آپلود کنید تا لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.',
+        uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (روش امن)',
+        loginBtn: '🔐 ورود خودکار با اینستاگرام (WebView)',
+        demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
+        followers: 'فالوورها', following: 'فالوینگ‌ها', notBack: 'فالوت نکردند',
+        healthTitle: 'نمره سلامت پیج', healthDesc: 'بر اساس نسبت فالوور به فالوینگ و پایداری',
+        storyBtn: '📸 ساخت کارت گزارش برای استوری',
+        growthTitle: '📈 نمودار واقعی روند فالوورها', growthDesc: 'بر اساس تاریخچه اسکن‌های ذخیره‌شده شما',
+        newFollowersTitle: '🎉 فالوورهای جدید (نسبت به اسکن قبل)',
+        newUnfollowersTitle: '🚨 آنفالورهای جدید (نسبت به اسکن قبل)',
+        tabNotBack: 'فالوت نکردند', tabPending: 'درخواست‌های معلق', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
+        exportCsv: '⬇ دانلود خروجی CSV',
+        contentTitle: '⚡ تحلیل محتوا به زبان ساده',
+        contentSub: 'خلاصه عملکرد ۱۲ پست و ریلز اخیر پیج شما بدون نمودارهای پیچیده',
+        recentPostsTitle: '🎬 پست‌ها و ریلزهای اخیر',
+        guideTitle: '📖 راهنمای دریافت فایل ZIP از اینستاگرام',
+        uploadNew: 'آپلود فایل جدید / بازگشت به شروع',
+        navDash: 'داشبورد', navRel: 'روابط', navEng: 'محتوا', navGuide: 'راهنما',
+        searchPh: 'جستجوی نام کاربری...', view: 'پروفایل', openPost: 'مشاهده پست', detailsBtn: '📊 مشاهده جزئیات',
+        empty: 'موردی یافت نشد.', noPosts: 'هنوز پستی دریافت نشده. یک بار دکمه رفرش (🔄) بالای صفحه را بزنید.',
+        pendingBadge: 'در انتظار تایید', newFollowerBadge: 'فالوور جدید', newUnfollowerBadge: 'آنفالو جدید',
+        checkedBadge: '✓ بررسی شد', proBadgeText: '💼 پیج حرفه‌ای (تحلیل جزئیات فعال است)',
+        lastSyncPrefix: 'آخرین بروزرسانی: ', today: 'امروز',
+        settingsTitle: '⚙️ اکانت‌ها و امنیت', manageAccs: '👥 مدیریت اکانت‌ها', noSavedAccs: 'هنوز اکانتی ذخیره نشده است.',
+        activeLbl: '✓ فعال', selectBtn: 'انتخاب', addAccBtn: '➕ افزودن اکانت جدید اینستاگرام',
+        pinSection: '🔒 قفل برنامه (رمز ۴ رقمی)', changePinBtn: '🔑 تغییر رمز ۴ رقمی',
+        disablePinBtn: '🔓 غیرفعال کردن قفل برنامه', enablePinBtn: '🔒 فعال‌سازی قفل ۴ رقمی',
+        logoutBtn: '🚪 خروج کامل از اینستاگرام (Logout)',
+        pinSetTitle: 'رمز ۴ رقمی جدید را انتخاب کنید', pinUnlockTitle: 'رمز ۴ رقمی برنامه را وارد کنید', pinWrong: 'رمز اشتباه است!',
+        storyModalTitle: '📸 کارت گزارش استوری', downloadStoryBtn: '⬇ ذخیره تصویر کارت',
+        safeLimitLabel: 'سقف ایمن آنفالو در ۱ ساعت اخیر:', clearChecks: 'پاک کردن تیک‌ها',
+        safeWarn: 'به سقف ایمن رسیدی؛ برای امنیت پیج ۱ ساعت صبر کن.',
+        pendingZipTitle: '📦 خواننده فایل ZIP درخواست‌های معلق',
+        pendingZipDesc: 'اینستاگرام لیست درخواست‌های معلق را فقط داخل فایل خروجی ZIP قرار می‌دهد. فایل ZIP خود را همین‌جا آپلود کنید:',
+        pendingZipBtn: '📁 انتخاب و آپلود فایل ZIP اینستاگرام',
+        guideSteps: [
+          'وارد تنظیمات اینستاگرام و بخش <b>Accounts Center</b> شوید.',
+          'گزینه <b>Your information and permissions</b> را انتخاب کنید.',
+          'روی <b>Export your information</b> بزنید و گزینه <b>Export to device</b> را انتخاب کنید.',
+          'فقط تیک <b>Followers and following</b> را بزنید.',
+          'بازه زمانی را روی <b>All time</b> و فرمت را حتماً روی <b>JSON</b> بگذارید و دانلود کنید.'
+        ],
+        avgEngLbl: 'میانگین تعامل هر پست', erLbl: 'نرخ تعامل پیج', avgViewsLbl: 'میانگین بازدید ریلزها: ',
+        likesLbl: 'لایک', commentsLbl: 'کامنت', viewsLbl: 'بازدید', sharesLbl: 'ارسال', savesLbl: 'ذخیره',
+        postErLbl: 'نرخ تعامل این پست', vsAvgLbl: 'نسبت به میانگین', modalPostTitle: '📊 تحلیل تخصصی پست',
+        noCap: '(بدون کپشن)', reelLbl: '🎬 ریلز / ویدیو', postLbl: '📷 پست',
+        syncingBg: 'در حال همگام‌سازی در پس‌زمینه...', syncDone: '✅ اطلاعات بروزرسانی شد.', syncErr: 'خطا در بروزرسانی: ',
+        openingIg: 'در حال باز کردن اینستاگرام...', loginFail: 'ورود لغو شد یا خطایی رخ داد.',
+        analyzingZip: 'در حال تحلیل فایل...', zipErr: 'خطا در خواندن فایل ZIP.', noJsonErr: 'فایل JSON معتبر پیدا نشد.',
+        pendingNotFound: '❌ فایل pending_follow_requests.json داخل این ZIP پیدا نشد (فرمت باید JSON باشد).',
+        pendingEmpty: '✅ فایل بررسی شد؛ هیچ درخواست معلقی ندارید.',
+        pendingFound: '✅ تعداد درخواست‌های معلق ذخیره‌شده: '
+      },
+      es: {
+        dir: 'ltr', locale: 'es-ES',
+        appTitle: 'UnfollowTracker', appSub: 'Análisis Seguro de Instagram',
+        heroBadge: '🛡️ Sin contraseña en Modo Seguro',
+        heroTitle: 'Control Total de tus Seguidores',
+        welcomeText: 'Inicia sesión con Instagram o sube tu archivo ZIP (JSON) para ver quién no te sigue de vuelta.',
+        uploadLabel: '📁 Subir ZIP de Instagram (Modo Seguro)',
+        loginBtn: '🔐 Inicio Automático con Instagram',
+        demoBtn: '▶ Probar Datos de Demo',
+        followers: 'Seguidores', following: 'Seguidos', notBack: 'No te siguen',
+        healthTitle: 'Salud de la Cuenta', healthDesc: 'Basado en la proporción y estabilidad',
+        storyBtn: '📸 Crear Tarjeta para Historia',
+        growthTitle: '📈 Tendencia Real de Seguidores', growthDesc: 'Basado en tu historial guardado',
+        newFollowersTitle: '🎉 Nuevos Seguidores',
+        newUnfollowersTitle: '🚨 Nuevos Unfollowers',
+        tabNotBack: 'No te siguen', tabPending: 'Pendientes', tabFans: 'Fans', tabMutuals: 'Mutuos', tabWhitelist: 'Lista Blanca',
+        exportCsv: '⬇ Exportar CSV',
+        contentTitle: '⚡ Análisis Simple de Contenido',
+        contentSub: 'Resumen claro de tus últimas 12 publicaciones y reels',
+        recentPostsTitle: '🎬 Publicaciones Recientes',
+        guideTitle: '📖 Cómo descargar el ZIP de Instagram',
+        uploadNew: 'Subir Nuevo Archivo / Inicio',
+        navDash: 'Inicio', navRel: 'Relaciones', navEng: 'Contenido', navGuide: 'Guía',
+        searchPh: 'Buscar usuario...', view: 'Perfil', openPost: 'Ver Post', detailsBtn: '📊 Ver Detalles',
+        empty: 'No se encontraron elementos.', noPosts: 'Sin publicaciones aún. Pulsa actualizar (🔄).',
+        pendingBadge: 'Pendiente', newFollowerBadge: 'Nuevo seguidor', newUnfollowerBadge: 'Dejó de seguir',
+        checkedBadge: '✓ Revisado', proBadgeText: '💼 Cuenta Profesional (Detalles Activos)',
+        lastSyncPrefix: 'Última sincronización: ', today: 'Hoy',
+        settingsTitle: '⚙️ Cuentas y Seguridad', manageAccs: '👥 Gestionar Cuentas', noSavedAccs: 'Sin cuentas guardadas.',
+        activeLbl: '✓ Activa', selectBtn: 'Elegir', addAccBtn: '➕ Añadir Otra Cuenta',
+        pinSection: '🔒 Bloqueo PIN (4 dígitos)', changePinBtn: '🔑 Cambiar PIN',
+        disablePinBtn: '🔓 Desactivar PIN', enablePinBtn: '🔒 Activar Bloqueo PIN',
+        logoutBtn: '🚪 Cerrar Sesión de Instagram',
+        pinSetTitle: 'Elige un PIN de 4 dígitos', pinUnlockTitle: 'Introduce tu PIN', pinWrong: '¡PIN incorrecto!',
+        storyModalTitle: '📸 Tarjeta de Historia', downloadStoryBtn: '⬇ Guardar Imagen',
+        safeLimitLabel: 'Límite seguro por hora:', clearChecks: 'Limpiar',
+        safeWarn: 'Límite alcanzado; espera 1 hora para mayor seguridad.',
+        pendingZipTitle: '📦 Lector ZIP de Solicitudes Pendientes',
+        pendingZipDesc: 'Instagram solo incluye solicitudes pendientes en el archivo ZIP. Súbelo aquí:',
+        pendingZipBtn: '📁 Seleccionar y Subir ZIP',
+        guideSteps: [
+          'Abre Configuración de Instagram &gt; <b>Accounts Center</b>.',
+          'Toca <b>Your information and permissions</b>.',
+          'Elige <b>Export your information</b> &gt; <b>Export to device</b>.',
+          'Marca solo <b>Followers and following</b>.',
+          'Pon el rango en <b>All time</b> y formato en <b>JSON</b>, luego descarga.'
+        ],
+        avgEngLbl: 'Interacción Media', erLbl: 'Tasa de Interacción', avgViewsLbl: 'Vistas Media Reels: ',
+        likesLbl: 'Me gusta', commentsLbl: 'Comentarios', viewsLbl: 'Vistas', sharesLbl: 'Compartidos', savesLbl: 'Guardados',
+        postErLbl: 'ER del Post', vsAvgLbl: 'vs Promedio', modalPostTitle: '📊 Detalles del Post',
+        noCap: '(Sin descripción)', reelLbl: '🎬 Reel / Video', postLbl: '📷 Post',
+        syncingBg: 'Sincronizando en segundo plano...', syncDone: '✅ Actualizado.', syncErr: 'Error: ',
+        openingIg: 'Abriendo Instagram...', loginFail: 'Inicio cancelado o fallido.',
+        analyzingZip: 'Analizando ZIP...', zipErr: 'Error al leer el ZIP.', noJsonErr: 'No se encontró JSON válido.',
+        pendingNotFound: '❌ No se encontró pending_follow_requests.json en el ZIP.',
+        pendingEmpty: '✅ Sin solicitudes pendientes.',
+        pendingFound: '✅ Solicitudes guardadas: '
+      },
+      ar: {
+        dir: 'rtl', locale: 'ar-SA',
+        appTitle: 'UnfollowTracker', appSub: 'تحليل آمن ودقيق لإنستغرام',
+        heroBadge: '🛡️ بدون كلمة مرور في الوضع الآمن',
+        heroTitle: 'تحكم كامل بالمتابعين وغير المتابعين',
+        welcomeText: 'سجّل الدخول بإنستغرام أو ارفع ملف ZIP (JSON) لمعرفة من لا يتابعك.',
+        uploadLabel: '📁 رفع ملف ZIP إنستغرام (الوضع الآمن)',
+        loginBtn: '🔐 تسجيل دخول تلقائي بإنستغرام',
+        demoBtn: '▶ تجربة البيانات التجريبية',
+        followers: 'المتابعون', following: 'تتابعهم', notBack: 'لا يتابعونك',
+        healthTitle: 'نقاط صحة الحساب', healthDesc: 'بناءً على نسبة المتابعين والاستقرار',
+        storyBtn: '📸 إنشاء بطاقة تقرير للستوري',
+        growthTitle: '📈 منحنى نمو المتابعين الحقيقي', growthDesc: 'بناءً على سجل الفحص المحفوظ',
+        newFollowersTitle: '🎉 متابعون جدد',
+        newUnfollowersTitle: '🚨 من ألغى متابعتك مؤخراً',
+        tabNotBack: 'لا يتابعونك', tabPending: 'طلبات معلقة', tabFans: 'المعجبون', tabMutuals: 'متبادلون', tabWhitelist: 'القائمة البيضاء',
+        exportCsv: '⬇ تصدير CSV',
+        contentTitle: '⚡ تحليل المحتوى ببساطة',
+        contentSub: 'ملخص لأداء آخر 12 منشوراً وريلز بدون تعقيد',
+        recentPostsTitle: '🎬 المنشورات والريلز الأخيرة',
+        guideTitle: '📖 دليل تنزيل ملف ZIP من إنستغرام',
+        uploadNew: 'رفع ملف جديد / البداية',
+        navDash: 'الرئيسية', navRel: 'العلاقات', navEng: 'المحتوى', navGuide: 'الدليل',
+        searchPh: 'ابحث عن اسم مستخدم...', view: 'الملف', openPost: 'فتح المنشور', detailsBtn: '📊 التفاصيل',
+        empty: 'لا توجد عناصر.', noPosts: 'لا توجد منشورات بعد. اضغط تحديث (🔄).',
+        pendingBadge: 'بانتظار الموافقة', newFollowerBadge: 'متابع جديد', newUnfollowerBadge: 'ألغى المتابعة',
+        checkedBadge: '✓ تمت المراجعة', proBadgeText: '💼 حساب احترافي (التفاصيل مفعّلة)',
+        lastSyncPrefix: 'آخر تحديث: ', today: 'اليوم',
+        settingsTitle: '⚙️ الحسابات والأمان', manageAccs: '👥 إدارة الحسابات', noSavedAccs: 'لا توجد حسابات محفوظة.',
+        activeLbl: '✓ نشط', selectBtn: 'اختيار', addAccBtn: '➕ إضافة حساب إنستغرام آخر',
+        pinSection: '🔒 قفل التطبيق (4 أرقام)', changePinBtn: '🔑 تغيير الرمز',
+        disablePinBtn: '🔓 إيقاف القفل', enablePinBtn: '🔒 تفعيل قفل التطبيق',
+        logoutBtn: '🚪 تسجيل الخروج من إنستغرام',
+        pinSetTitle: 'اختر رمزاً من 4 أرقام', pinUnlockTitle: 'أدخل رمز التطبيق', pinWrong: 'الرمز غير صحيح!',
+        storyModalTitle: '📸 بطاقة الستوري', downloadStoryBtn: '⬇ حفظ الصورة',
+        safeLimitLabel: 'الحد الآمن في الساعة:', clearChecks: 'مسح',
+        safeWarn: 'وصلت للحد الآمن؛ انتظر ساعة لحماية حسابك.',
+        pendingZipTitle: '📦 قارئ ZIP للطلبات المعلقة',
+        pendingZipDesc: 'يوفر إنستغرام الطلبات المعلقة فقط داخل ملف ZIP. ارفعه هنا:',
+        pendingZipBtn: '📁 اختيار ورفع ملف ZIP',
+        guideSteps: [
+          'افتح إعدادات إنستغرام ثم <b>Accounts Center</b>.',
+          'اختر <b>Your information and permissions</b>.',
+          'اضغط <b>Export your information</b> ثم <b>Export to device</b>.',
+          'حدد فقط <b>Followers and following</b>.',
+          'اجعل المدة <b>All time</b> والصيغة <b>JSON</b> ثم قم بالتنزيل.'
+        ],
+        avgEngLbl: 'متوسط التفاعل', erLbl: 'معدل التفاعل', avgViewsLbl: 'متوسط مشاهدات الريلز: ',
+        likesLbl: 'إعجابات', commentsLbl: 'تعليقات', viewsLbl: 'مشاهدات', sharesLbl: 'مشاركات', savesLbl: 'حفظ',
+        postErLbl: 'تفاعل المنشور', vsAvgLbl: 'مقارنة بالمتوسط', modalPostTitle: '📊 تحليل المنشور',
+        noCap: '(بدون نص)', reelLbl: '🎬 ريلز / فيديو', postLbl: '📷 منشور',
+        syncingBg: 'جاري المزامنة في الخلفية...', syncDone: '✅ تم التحديث بنجاح.', syncErr: 'خطأ في المزامنة: ',
+        openingIg: 'جاري فتح إنستغرام...', loginFail: 'تم إلغاء الدخول أو حدث خطأ.',
+        analyzingZip: 'جاري تحليل الملف...', zipErr: 'خطأ في قراءة ملف ZIP.', noJsonErr: 'لم يتم العثور على JSON صالح.',
+        pendingNotFound: '❌ لم يتم العثور على pending_follow_requests.json في الملف.',
+        pendingEmpty: '✅ لا توجد طلبات معلقة.',
+        pendingFound: '✅ الطلبات المعلقة المحفوظة: '
+      },
+      tr: {
+        dir: 'ltr', locale: 'tr-TR',
+        appTitle: 'UnfollowTracker', appSub: 'Güvenli Instagram Analizi',
+        heroBadge: '🛡️ Güvenli Modda Şifre Gerekmez',
+        heroTitle: 'Takipçilerinin Tam Kontrolü',
+        welcomeText: 'Instagram ile giriş yap veya ZIP (JSON) dosyanı yükle, seni geri takip etmeyenleri gör.',
+        uploadLabel: '📁 Instagram ZIP Yükle (Güvenli Mod)',
+        loginBtn: '🔐 Instagram ile Otomatik Giriş',
+        demoBtn: '▶ Demo Verileri Dene',
+        followers: 'Takipçi', following: 'Takip', notBack: 'Geri Dönmeyen',
+        healthTitle: 'Hesap Sağlık Puanı', healthDesc: 'Takipçi oranı ve istikrara göre',
+        storyBtn: '📸 Hikaye Rapor Kartı Oluştur',
+        growthTitle: '📈 Gerçek Takipçi Grafiği', growthDesc: 'Kayıtlı tarama geçmişine göre',
+        newFollowersTitle: '🎉 Yeni Takipçiler',
+        newUnfollowersTitle: '🚨 Yeni Takipten Çıkanlar',
+        tabNotBack: 'Geri Dönmeyen', tabPending: 'Bekleyen İstekler', tabFans: 'Hayranlar', tabMutuals: 'Karşılıklı', tabWhitelist: 'Beyaz Liste',
+        exportCsv: '⬇ CSV İndir',
+        contentTitle: '⚡ Basit İçerik Analizi',
+        contentSub: 'Son 12 gönderi ve reels performans özeti',
+        recentPostsTitle: '🎬 Son Gönderiler ve Reels',
+        guideTitle: '📖 Instagram ZIP Nasıl İndirilir?',
+        uploadNew: 'Yeni Dosya Yükle / Başlangıç',
+        navDash: 'Özet', navRel: 'İlişkiler', navEng: 'İçerik', navGuide: 'Rehber',
+        searchPh: 'Kullanıcı adı ara...', view: 'Profil', openPost: 'Gönderiyi Aç', detailsBtn: '📊 Detaylar',
+        empty: 'Kayıt bulunamadı.', noPosts: 'Henüz gönderi yok. Yukarıdan yenile (🔄).',
+        pendingBadge: 'Onay bekliyor', newFollowerBadge: 'Yeni takipçi', newUnfollowerBadge: 'Takipten çıktı',
+        checkedBadge: '✓ İncelendi', proBadgeText: '💼 Profesyonel Hesap (Detaylar Aktif)',
+        lastSyncPrefix: 'Son güncelleme: ', today: 'Bugün',
+        settingsTitle: '⚙️ Hesaplar ve Güvenlik', manageAccs: '👥 Hesap Yönetimi', noSavedAccs: 'Kayıtlı hesap yok.',
+        activeLbl: '✓ Aktif', selectBtn: 'Seç', addAccBtn: '➕ Başka Hesap Ekle',
+        pinSection: '🔒 Uygulama PIN Kilidi', changePinBtn: '🔑 PIN Değiştir',
+        disablePinBtn: '🔓 Kilidi Kapat', enablePinBtn: '🔒 4 Haneli PIN Aç',
+        logoutBtn: '🚪 Instagram\'dan Çıkış Yap',
+        pinSetTitle: '4 haneli PIN belirle', pinUnlockTitle: 'PIN kodunu gir', pinWrong: 'Hatalı PIN!',
+        storyModalTitle: '📸 Hikaye Kartı', downloadStoryBtn: '⬇ Görseli Kaydet',
+        safeLimitLabel: 'Saatlik güvenli limit:', clearChecks: 'Temizle',
+        safeWarn: 'Saatlik limite ulaştın; güvenlik için 1 saat bekle.',
+        pendingZipTitle: '📦 Bekleyen İstekler ZIP Okuyucu',
+        pendingZipDesc: 'Instagram bekleyen istekleri sadece ZIP dosyasında verir. Dosyanı buraya yükle:',
+        pendingZipBtn: '📁 ZIP Seç ve Yükle',
+        guideSteps: [
+          'Instagram Ayarları &gt; <b>Accounts Center</b> bölümüne gir.',
+          '<b>Your information and permissions</b> seçeneğine dokun.',
+          '<b>Export your information</b> &gt; <b>Export to device</b> seç.',
+          'Sadece <b>Followers and following</b> işaretini bırak.',
+          'Tarih aralığını <b>All time</b>, formatı <b>JSON</b> yap ve indir.'
+        ],
+        avgEngLbl: 'Ort. Etkileşim', erLbl: 'Etkileşim Oranı', avgViewsLbl: 'Ort. Reels İzlenme: ',
+        likesLbl: 'Beğeni', commentsLbl: 'Yorum', viewsLbl: 'İzlenme', sharesLbl: 'Paylaşım', savesLbl: 'Kaydetme',
+        postErLbl: 'Gönderi ER', vsAvgLbl: 'Ort. Göre', modalPostTitle: '📊 Gönderi Detayları',
+        noCap: '(Açıklama yok)', reelLbl: '🎬 Reels / Video', postLbl: '📷 Gönderi',
+        syncingBg: 'Arka planda senkronize ediliyor...', syncDone: '✅ Güncellendi.', syncErr: 'Hata: ',
+        openingIg: 'Instagram açılıyor...', loginFail: 'Giriş iptal edildi veya başarısız.',
+        analyzingZip: 'ZIP analiz ediliyor...', zipErr: 'ZIP okuma hatası.', noJsonErr: 'Geçerli JSON bulunamadı.',
+        pendingNotFound: '❌ ZIP içinde pending_follow_requests.json bulunamadı.',
+        pendingEmpty: '✅ Bekleyen takip isteğin yok.',
+        pendingFound: '✅ Kaydedilen bekleyen istek: '
+      },
+      fr: {
+        dir: 'ltr', locale: 'fr-FR',
+        appTitle: 'UnfollowTracker', appSub: 'Analyse Instagram Sécurisée',
+        heroBadge: '🛡️ Sans mot de passe en Mode Sûr',
+        heroTitle: 'Contrôle Total de vos Abonnés',
+        welcomeText: 'Connectez-vous à Instagram ou importez votre fichier ZIP (JSON) pour voir qui ne vous suit pas.',
+        uploadLabel: '📁 Importer ZIP Instagram (Mode Sûr)',
+        loginBtn: '🔐 Connexion Auto Instagram',
+        demoBtn: '▶ Essayer les Données Démo',
+        followers: 'Abonnés', following: 'Abonnements', notBack: 'Ne suivent pas',
+        healthTitle: 'Score de Santé', healthDesc: 'Basé sur le ratio et la stabilité',
+        storyBtn: '📸 Créer une Carte Story',
+        growthTitle: '📈 Évolution Réelle des Abonnés', growthDesc: 'Basé sur votre historique enregistré',
+        newFollowersTitle: '🎉 Nouveaux Abonnés',
+        newUnfollowersTitle: '🚨 Nouveaux Désabonnés',
+        tabNotBack: 'Ne suivent pas', tabPending: 'En attente', tabFans: 'Fans', tabMutuals: 'Mutuels', tabWhitelist: 'Liste Blanche',
+        exportCsv: '⬇ Exporter CSV',
+        contentTitle: '⚡ Analyse Simple du Contenu',
+        contentSub: 'Résumé de vos 12 derniers posts et reels',
+        recentPostsTitle: '🎬 Posts et Reels Récents',
+        guideTitle: '📖 Comment télécharger le ZIP Instagram',
+        uploadNew: 'Nouveau Fichier / Accueil',
+        navDash: 'Accueil', navRel: 'Relations', navEng: 'Contenu', navGuide: 'Guide',
+        searchPh: 'Rechercher un pseudo...', view: 'Profil', openPost: 'Voir Post', detailsBtn: '📊 Détails',
+        empty: 'Aucun élément trouvé.', noPosts: 'Aucun post chargé. Appuyez sur actualiser (🔄).',
+        pendingBadge: 'En attente', newFollowerBadge: 'Nouvel abonné', newUnfollowerBadge: 'Désabonné',
+        checkedBadge: '✓ Vérifié', proBadgeText: '💼 Compte Pro (Détails Actifs)',
+        lastSyncPrefix: 'Dernière synchro : ', today: 'Aujourd\'hui',
+        settingsTitle: '⚙️ Comptes et Sécurité', manageAccs: '👥 Gérer les Comptes', noSavedAccs: 'Aucun compte enregistré.',
+        activeLbl: '✓ Actif', selectBtn: 'Choisir', addAccBtn: '➕ Ajouter un Autre Compte',
+        pinSection: '🔒 Code PIN (4 chiffres)', changePinBtn: '🔑 Changer le PIN',
+        disablePinBtn: '🔓 Désactiver le PIN', enablePinBtn: '🔒 Activer le Code PIN',
+        logoutBtn: '🚪 Se Déconnecter d\'Instagram',
+        pinSetTitle: 'Choisissez un PIN à 4 chiffres', pinUnlockTitle: 'Entrez votre code PIN', pinWrong: 'PIN incorrect !',
+        storyModalTitle: '📸 Carte Rapport Story', downloadStoryBtn: '⬇ Enregistrer l\'Image',
+        safeLimitLabel: 'Limite sûre par heure :', clearChecks: 'Effacer',
+        safeWarn: 'Limite atteinte ; attendez 1 heure par sécurité.',
+        pendingZipTitle: '📦 Lecteur ZIP Demandes en Attente',
+        pendingZipDesc: 'Instagram fournit les demandes en attente uniquement dans le ZIP. Importez-le ici :',
+        pendingZipBtn: '📁 Choisir et Importer ZIP',
+        guideSteps: [
+          'Ouvrez Paramètres Instagram &gt; <b>Accounts Center</b>.',
+          'Appuyez sur <b>Your information and permissions</b>.',
+          'Sélectionnez <b>Export your information</b> &gt; <b>Export to device</b>.',
+          'Cochez uniquement <b>Followers and following</b>.',
+          'Choisissez <b>All time</b> et format <b>JSON</b>, puis téléchargez.'
+        ],
+        avgEngLbl: 'Engagement Moy.', erLbl: 'Taux d\'Engagement', avgViewsLbl: 'Vues Moy. Reels : ',
+        likesLbl: 'J\'aime', commentsLbl: 'Commentaires', viewsLbl: 'Vues', sharesLbl: 'Partages', savesLbl: 'Enreg.',
+        postErLbl: 'ER du Post', vsAvgLbl: 'vs Moyenne', modalPostTitle: '📊 Détails du Post',
+        noCap: '(Sans légende)', reelLbl: '🎬 Reel / Vidéo', postLbl: '📷 Post',
+        syncingBg: 'Synchronisation en cours...', syncDone: '✅ Mis à jour.', syncErr: 'Erreur : ',
+        openingIg: 'Ouverture d\'Instagram...', loginFail: 'Connexion annulée ou échouée.',
+        analyzingZip: 'Analyse du ZIP...', zipErr: 'Erreur de lecture ZIP.', noJsonErr: 'Aucun JSON valide trouvé.',
+        pendingNotFound: '❌ pending_follow_requests.json introuvable dans ce ZIP.',
+        pendingEmpty: '✅ Aucune demande en attente.',
+        pendingFound: '✅ Demandes enregistrées : '
       }
     };
+
+    function t(key) {
+      return (i18n[lang] && i18n[lang][key]) ? i18n[lang][key] : (i18n.en[key] || key);
+    }
+
+    function detectInitialLanguage() {
+      try {
+        var saved = localStorage.getItem('ut_lang');
+        if (saved && i18n[saved]) return saved;
+      } catch(e) {}
+      var nav = (navigator.language || 'en').toLowerCase().slice(0, 2);
+      return i18n[nav] ? nav : 'en';
+    }
+
+    function setLanguage(newLang) {
+      if (!i18n[newLang]) newLang = 'en';
+      lang = newLang;
+      try { localStorage.setItem('ut_lang', lang); } catch(e) {}
+      applyLanguageUI();
+      renderAll();
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.dir = t('dir');
+      document.documentElement.lang = lang;
+      var sel = document.getElementById('langSelect');
+      if (sel) sel.value = lang;
+
+      document.getElementById('splashTitle').innerText = t('appTitle');
+      document.getElementById('appTitle').innerText = t('appTitle');
+      document.getElementById('appSub').innerText = t('appSub');
+      document.getElementById('heroBadge').innerText = t('heroBadge');
+      document.getElementById('heroTitle').innerText = t('heroTitle');
+      document.getElementById('welcomeText').innerText = t('welcomeText');
+      document.getElementById('uploadLabel').innerText = t('uploadLabel');
+      document.getElementById('loginBtn').innerText = t('loginBtn');
+      document.getElementById('demoBtn').innerText = t('demoBtn');
+      document.getElementById('searchInput').placeholder = t('searchPh');
+      document.getElementById('storyModalTitle').innerText = t('storyModalTitle');
+      document.getElementById('downloadStoryBtn').innerText = t('downloadStoryBtn');
+
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.innerText = i18n[lang][key];
+      });
+
+      var guideEl = document.getElementById('mainGuideList');
+      if (guideEl && Array.isArray(i18n[lang].guideSteps)) {
+        guideEl.innerHTML = i18n[lang].guideSteps.map(function(s) { return '<li>' + s + '</li>'; }).join('');
+      }
+    }
 
     // --- Storage Helpers (Multi-Account) ---
     function getAccountsMap() {
@@ -712,9 +1050,7 @@
       pinMode = mode;
       pinBuffer = '';
       document.getElementById('pinErr').innerText = '';
-      document.getElementById('pinTitle').innerText = mode === 'set'
-        ? (lang === 'fa' ? 'رمز ۴ رقمی جدید را انتخاب کنید' : 'Choose a 4-digit PIN')
-        : (lang === 'fa' ? 'رمز ۴ رقمی برنامه را وارد کنید' : 'Enter your 4-digit PIN');
+      document.getElementById('pinTitle').innerText = mode === 'set' ? t('pinSetTitle') : t('pinUnlockTitle');
       updatePinDots();
       document.getElementById('pinLockScreen').classList.remove('hidden');
     }
@@ -736,7 +1072,7 @@
             if (pinBuffer === getSavedPin()) {
               document.getElementById('pinLockScreen').classList.add('hidden');
             } else {
-              document.getElementById('pinErr').innerText = lang === 'fa' ? 'رمز اشتباه است!' : 'Incorrect PIN!';
+              document.getElementById('pinErr').innerText = t('pinWrong');
               pinBuffer = '';
               updatePinDots();
             }
@@ -744,17 +1080,10 @@
         }, 120);
       }
     }
-    function pinBack() {
-      pinBuffer = pinBuffer.slice(0, -1);
-      updatePinDots();
-    }
+    function pinBack() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
     function pinCancel() {
-      if (pinMode === 'set') {
-        document.getElementById('pinLockScreen').classList.add('hidden');
-      } else {
-        pinBuffer = '';
-        updatePinDots();
-      }
+      if (pinMode === 'set') document.getElementById('pinLockScreen').classList.add('hidden');
+      else { pinBuffer = ''; updatePinDots(); }
     }
     function disablePin() {
       try { localStorage.removeItem('ut_pin'); } catch(e) {}
@@ -773,36 +1102,34 @@
           var isCurr = name === activeAccount;
           return '<div class="acc-row' + (isCurr ? ' current' : '') + '">' +
             '<div><span class="username" style="max-width:190px;display:block;">@' + name + '</span>' +
-            '<span class="badge">' + (map[name].followers ? map[name].followers.length : 0) + ' ' + i18n[lang].followers + '</span></div>' +
+            '<span class="badge">' + (map[name].followers ? map[name].followers.length : 0) + ' ' + t('followers') + '</span></div>' +
             '<div class="actions">' +
-              (isCurr ? '<span class="badge ok">✓ فعال</span>' : '<button class="mini-btn mini-btn-accent" onclick="switchAccount(\'' + name + '\')">انتخاب</button>') +
+              (isCurr ? '<span class="badge ok">' + t('activeLbl') + '</span>' : '<button class="mini-btn mini-btn-accent" onclick="switchAccount(\'' + name + '\')">' + t('selectBtn') + '</button>') +
               '<button class="mini-btn" onclick="deleteAccount(\'' + name + '\')">🗑️</button>' +
             '</div>' +
           '</div>';
         }).join('');
       } else {
-        accHtml = '<p class="card-sub" style="text-align:center;margin-bottom:10px;">' + (lang === 'fa' ? 'هنوز اکانتی ذخیره نشده است.' : 'No saved accounts yet.') + '</p>';
+        accHtml = '<p class="card-sub" style="text-align:center;margin-bottom:10px;">' + t('noSavedAccs') + '</p>';
       }
 
-      document.getElementById('settingsModalTitle').innerText = lang === 'fa' ? '⚙️ اکانت‌ها و امنیت' : '⚙️ Accounts & Security';
+      document.getElementById('settingsModalTitle').innerText = t('settingsTitle');
       document.getElementById('settingsModalBody').innerHTML =
-        '<strong class="card-title" style="margin-bottom:8px;">👥 ' + (lang === 'fa' ? 'مدیریت اکانت‌ها' : 'Manage Accounts') + '</strong>' +
+        '<strong class="card-title" style="margin-bottom:8px;">' + t('manageAccs') + '</strong>' +
         accHtml +
-        '<button class="btn btn-primary" onclick="addNewAccount()">➕ ' + (lang === 'fa' ? 'افزودن اکانت جدید اینستاگرام' : 'Add Another Instagram Account') + '</button>' +
+        '<button class="btn btn-primary" onclick="addNewAccount()">' + t('addAccBtn') + '</button>' +
         '<hr style="border:none;border-top:1px solid var(--card-border-soft);margin:14px 0;">' +
-        '<strong class="card-title" style="margin-bottom:8px;">🔒 ' + (lang === 'fa' ? 'قفل برنامه (رمز ۴ رقمی)' : 'App PIN Lock') + '</strong>' +
+        '<strong class="card-title" style="margin-bottom:8px;">' + t('pinSection') + '</strong>' +
         (hasPin
-          ? '<button class="btn btn-secondary" onclick="showPinScreen(\'set\')">🔑 ' + (lang === 'fa' ? 'تغییر رمز ۴ رقمی' : 'Change 4-digit PIN') + '</button>' +
-            '<button class="btn btn-danger" onclick="disablePin()">🔓 ' + (lang === 'fa' ? 'غیرفعال کردن قفل برنامه' : 'Disable PIN Lock') + '</button>'
-          : '<button class="btn btn-secondary" onclick="closeSettingsModal();showPinScreen(\'set\')">🔒 ' + (lang === 'fa' ? 'فعال‌سازی قفل ۴ رقمی' : 'Enable 4-digit PIN Lock') + '</button>') +
+          ? '<button class="btn btn-secondary" onclick="showPinScreen(\'set\')">' + t('changePinBtn') + '</button>' +
+            '<button class="btn btn-danger" onclick="disablePin()">' + t('disablePinBtn') + '</button>'
+          : '<button class="btn btn-secondary" onclick="closeSettingsModal();showPinScreen(\'set\')">' + t('enablePinBtn') + '</button>') +
         '<hr style="border:none;border-top:1px solid var(--card-border-soft);margin:14px 0;">' +
-        '<button class="btn btn-danger" onclick="logoutCurrent()">🚪 ' + (lang === 'fa' ? 'خروج کامل از اینستاگرام (Logout)' : 'Log Out of Instagram') + '</button>';
+        '<button class="btn btn-danger" onclick="logoutCurrent()">' + t('logoutBtn') + '</button>';
 
       document.getElementById('settingsModal').classList.remove('hidden');
     }
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
-    }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
     function switchAccount(name) {
       var map = getAccountsMap();
       if (!map[name]) return;
@@ -824,9 +1151,8 @@
       saveAccountsMap(map);
       if (activeAccount === name) {
         var remaining = Object.keys(map);
-        if (remaining.length) {
-          switchAccount(remaining[0]);
-        } else {
+        if (remaining.length) switchAccount(remaining[0]);
+        else {
           activeAccount = '';
           try { localStorage.removeItem('ut_active_account'); } catch(e) {}
           closeSettingsModal();
@@ -891,7 +1217,6 @@
       var ctx = canvas.getContext('2d');
       var w = 1080, h = 1920;
 
-      // Background
       ctx.fillStyle = '#020403';
       ctx.fillRect(0, 0, w, h);
 
@@ -901,12 +1226,10 @@
       ctx.fillStyle = g1;
       ctx.fillRect(0, 0, w, h);
 
-      // Outer Frame
       ctx.strokeStyle = 'rgba(163, 230, 53, 0.35)';
       ctx.lineWidth = 4;
       ctx.strokeRect(70, 120, w - 140, h - 240);
 
-      // Header
       ctx.fillStyle = '#a3e635';
       ctx.font = 'bold 42px sans-serif';
       ctx.textAlign = 'center';
@@ -916,7 +1239,6 @@
       ctx.font = 'bold 54px sans-serif';
       ctx.fillText('@' + (activeAccount || 'instagram'), w / 2, 360);
 
-      // Health Score Circle
       var score = parseInt(document.getElementById('healthScore').innerText, 10) || 80;
       ctx.beginPath();
       ctx.arc(w / 2, 680, 185, 0, Math.PI * 2);
@@ -939,7 +1261,6 @@
       ctx.font = 'bold 34px sans-serif';
       ctx.fillText('PAGE HEALTH SCORE', w / 2, 935);
 
-      // Stats Boxes
       var notBackCount = getListByTab('notBack').length;
       var totalEng = 0;
       posts.forEach(function(p) { totalEng += (p.likes || 0) + (p.comments || 0); });
@@ -974,46 +1295,20 @@
         ctx.fillText(st.val, bx + 195, by + 150);
       });
 
-      // Footer
       ctx.fillStyle = '#7c9482';
       ctx.font = '28px sans-serif';
       ctx.fillText(lastSync || 'Instagram Analytics Report', w / 2, 1680);
 
-      var dataUrl = canvas.toDataURL('image/png');
-      document.getElementById('storyPreviewImg').src = dataUrl;
+      document.getElementById('storyPreviewImg').src = canvas.toDataURL('image/png');
       document.getElementById('storyModal').classList.remove('hidden');
     }
-    function closeStoryModal() {
-      document.getElementById('storyModal').classList.add('hidden');
-    }
+    function closeStoryModal() { document.getElementById('storyModal').classList.add('hidden'); }
     function downloadStoryCard() {
       var canvas = document.getElementById('storyCanvas');
       var a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
       a.download = 'instagram-report-' + (activeAccount || 'card') + '.png';
       a.click();
-    }
-
-    function toggleLang() {
-      lang = lang === 'fa' ? 'en' : 'fa';
-      document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
-      document.documentElement.lang = lang;
-      var t = i18n[lang];
-      document.getElementById('appTitle').innerText = t.appTitle;
-      document.getElementById('appSub').innerText = t.appSub;
-      document.getElementById('langBtn').innerText = t.langBtn;
-      document.getElementById('heroBadge').innerText = t.heroBadge;
-      document.getElementById('heroTitle').innerText = t.heroTitle;
-      document.getElementById('welcomeText').innerText = t.welcomeText;
-      document.getElementById('uploadLabel').innerText = t.uploadLabel;
-      document.getElementById('loginBtn').innerText = t.loginBtn;
-      document.getElementById('demoBtn').innerText = t.demoBtn;
-      document.getElementById('searchInput').placeholder = t.searchPh;
-      document.querySelectorAll('[data-i18n]').forEach(function(el) {
-        var key = el.getAttribute('data-i18n');
-        if (t[key]) el.innerText = t[key];
-      });
-      renderAll();
     }
 
     function extractUsernames(jsonData) {
@@ -1038,10 +1333,10 @@
       if (!file) return;
       document.getElementById('errorBox').innerText = '';
       if (typeof JSZip === 'undefined') {
-        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'کتابخانه ZIP بارگذاری نشد.' : 'ZIP library not loaded.';
+        document.getElementById('statusMsg').innerText = t('zipErr');
         return;
       }
-      document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال تحلیل فایل...' : 'Analyzing ZIP...';
+      document.getElementById('statusMsg').innerText = t('analyzingZip');
       try {
         var zip = await JSZip.loadAsync(file);
         var f1 = [], f2 = [], pend = [];
@@ -1063,12 +1358,12 @@
         f2 = Array.from(new Set(f2));
         pend = Array.from(new Set(pend));
         if (!f1.length && !f2.length) {
-          document.getElementById('statusMsg').innerText = lang === 'fa' ? 'فایل JSON معتبر پیدا نشد.' : 'No valid JSON found.';
+          document.getElementById('statusMsg').innerText = t('noJsonErr');
           return;
         }
         processData(f1, f2, [], pend, false, activeAccount || 'zip_account', true);
       } catch (err) {
-        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'خطا در خواندن فایل ZIP.' : 'Error reading ZIP file.';
+        document.getElementById('statusMsg').innerText = t('zipErr');
       }
     }
 
@@ -1076,11 +1371,11 @@
       var file = e.target.files[0];
       if (!file) return;
       if (typeof JSZip === 'undefined') {
-        pendingStatusMsg = lang === 'fa' ? 'کتابخانه ZIP بارگذاری نشد.' : 'ZIP library not loaded.';
+        pendingStatusMsg = t('zipErr');
         renderRelList();
         return;
       }
-      pendingStatusMsg = lang === 'fa' ? '⏳ در حال خواندن فایل ZIP...' : '⏳ Reading ZIP file...';
+      pendingStatusMsg = t('analyzingZip');
       renderRelList();
       try {
         var zip = await JSZip.loadAsync(file);
@@ -1097,22 +1392,18 @@
         }
         pend = Array.from(new Set(pend));
         if (!foundFile) {
-          pendingStatusMsg = lang === 'fa'
-            ? '❌ فایل pending_follow_requests.json داخل این ZIP پیدا نشد. مطمئن شوید فرمت خروجی را روی JSON گذاشته‌اید.'
-            : '❌ pending_follow_requests.json not found in this ZIP.';
+          pendingStatusMsg = t('pendingNotFound');
         } else if (!pend.length) {
           pendingRequests = [];
           saveCurrentAccountField('pending', []);
-          pendingStatusMsg = lang === 'fa' ? '✅ فایل بررسی شد؛ هیچ درخواست معلقی ندارید.' : '✅ No pending requests found.';
+          pendingStatusMsg = t('pendingEmpty');
         } else {
           pendingRequests = pend;
           saveCurrentAccountField('pending', pend);
-          pendingStatusMsg = lang === 'fa'
-            ? ('✅ ' + pend.length + ' درخواست معلق پیدا و ذخیره شد.')
-            : ('✅ Found and saved ' + pend.length + ' pending requests.');
+          pendingStatusMsg = t('pendingFound') + pend.length;
         }
       } catch (err) {
-        pendingStatusMsg = lang === 'fa' ? '❌ خطا در خواندن فایل ZIP.' : '❌ Error reading ZIP file.';
+        pendingStatusMsg = t('zipErr');
       }
       renderRelList();
     }
@@ -1122,15 +1413,15 @@
       var demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
       var demoPending = ['private_artist', 'design_club'];
       var demoPosts = [
-        { code: 'demo1', likes: 420, comments: 48, views: 5400, shares: 85, saves: 112, isVideo: true, caption: 'پشت صحنه ساخت انیمیشن جدید با هوش مصنوعی...', takenAt: Math.floor(Date.now()/1000) - 86400, thumb: '' },
-        { code: 'demo2', likes: 185, comments: 12, views: 0, shares: 19, saves: 40, isVideo: false, caption: 'معرفی ابزارهای کاربردی این هفته برای تولید محتوا', takenAt: Math.floor(Date.now()/1000) - 259200, thumb: '' },
-        { code: 'demo3', likes: 95, comments: 5, views: 1100, shares: 4, saves: 9, isVideo: true, caption: 'تست نورپردازی جدید استودیو', takenAt: Math.floor(Date.now()/1000) - 518400, thumb: '' }
+        { code: 'demo1', likes: 420, comments: 48, views: 5400, shares: 85, saves: 112, isVideo: true, caption: 'Behind the scenes of our new AI animation project...', takenAt: Math.floor(Date.now()/1000) - 86400, thumb: '' },
+        { code: 'demo2', likes: 185, comments: 12, views: 0, shares: 19, saves: 40, isVideo: false, caption: 'Top creative tools this week for content creators', takenAt: Math.floor(Date.now()/1000) - 259200, thumb: '' },
+        { code: 'demo3', likes: 95, comments: 5, views: 1100, shares: 4, saves: 9, isVideo: true, caption: 'New studio lighting test', takenAt: Math.floor(Date.now()/1000) - 518400, thumb: '' }
       ];
       newUnfollowers = ['old_friend_1', 'ex_colleague'];
       newFollowers = ['sara.art', 'kian_music'];
       scanHistory = [
-        { label: 'ش', followers: 5 }, { label: 'ی', followers: 6 },
-        { label: 'د', followers: 6 }, { label: 'س', followers: 7 }
+        { label: 'D1', followers: 5 }, { label: 'D2', followers: 6 },
+        { label: 'D3', followers: 6 }, { label: 'D4', followers: 7 }
       ];
       processData(demoF1, demoF2, demoPosts, demoPending, true, 'demo', false);
     }
@@ -1159,38 +1450,26 @@
           cleanPending = prevAcc.pending;
         }
 
-        // Update Real 7-Day History
         var hist = Array.isArray(prevAcc.history) ? prevAcc.history.slice() : [];
         var todayKey = new Date().toISOString().slice(0, 10);
-        var todayLabel = new Date().toLocaleDateString(lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'numeric', day: 'numeric' });
+        var todayLabel = new Date().toLocaleDateString(t('locale'), { month: 'numeric', day: 'numeric' });
         var idxToday = -1;
         for (var i = 0; i < hist.length; i++) {
           if (hist[i].date === todayKey) { idxToday = i; break; }
         }
-        if (idxToday !== -1) {
-          hist[idxToday].followers = cleanF1.length;
-        } else {
-          hist.push({ date: todayKey, label: todayLabel, followers: cleanF1.length });
-        }
+        if (idxToday !== -1) hist[idxToday].followers = cleanF1.length;
+        else hist.push({ date: todayKey, label: todayLabel, followers: cleanF1.length });
         if (hist.length > 7) hist = hist.slice(hist.length - 7);
         scanHistory = hist;
 
-        lastSync = new Date().toLocaleString('fa-IR', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
+        lastSync = new Date().toLocaleString(t('locale'), { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
         whitelist = prevAcc.whitelist || whitelist || [];
         checkedUnfollows = prevAcc.checkedUnfollows || [];
 
         map[accKey] = {
-          followers: cleanF1,
-          following: cleanF2,
-          posts: cleanPosts,
-          pending: cleanPending,
-          isProfessional: !!isPro,
-          newUnfollowers: newUnfollowers,
-          newFollowers: newFollowers,
-          history: scanHistory,
-          whitelist: whitelist,
-          checkedUnfollows: checkedUnfollows,
-          lastSync: lastSync
+          followers: cleanF1, following: cleanF2, posts: cleanPosts, pending: cleanPending,
+          isProfessional: !!isPro, newUnfollowers: newUnfollowers, newFollowers: newFollowers,
+          history: scanHistory, whitelist: whitelist, checkedUnfollows: checkedUnfollows, lastSync: lastSync
         };
         saveAccountsMap(map);
         try { localStorage.setItem('ut_active_account', accKey); } catch(e) {}
@@ -1212,17 +1491,15 @@
     }
 
     function loadSavedScan() {
-      // Splash screen fade
+      lang = detectInitialLanguage();
+      applyLanguageUI();
+
       setTimeout(function() {
         var sp = document.getElementById('splashScreen');
         if (sp) sp.classList.add('fade-out');
       }, 900);
 
-      // PIN check
-      if (getSavedPin()) {
-        showPinScreen('unlock');
-      }
-
+      if (getSavedPin()) showPinScreen('unlock');
       loadSafeClicks();
 
       try {
@@ -1231,7 +1508,6 @@
         if (active && map[active]) {
           switchAccount(active);
         } else {
-          // Migrate old single-account data if present
           var oldF1 = JSON.parse(localStorage.getItem('last_followers') || '[]');
           var oldF2 = JSON.parse(localStorage.getItem('last_following') || '[]');
           if (oldF1.length || oldF2.length) {
@@ -1245,9 +1521,7 @@
 
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InstagramLogin && window.Capacitor.Plugins.InstagramLogin.addListener) {
         window.Capacitor.Plugins.InstagramLogin.addListener('syncProgress', function(data) {
-          if (data && data.message) {
-            document.getElementById('syncBannerText').innerText = data.message;
-          }
+          if (data && data.message) document.getElementById('syncBannerText').innerText = data.message;
         });
       }
     }
@@ -1274,7 +1548,7 @@
       var wlBtn = showWhitelist
         ? '<button class="mini-btn" onclick="toggleWhitelist(\'' + u + '\')">' + (whitelist.indexOf(u) !== -1 ? '🛡️' : '➕') + '</button>'
         : '';
-      var badgeText = isChecked ? (lang === 'fa' ? '✓ بررسی شد' : '✓ Checked') : subText;
+      var badgeText = isChecked ? t('checkedBadge') : subText;
       var badge = badgeText ? '<span class="badge' + (isChecked ? ' ok' : '') + '">' + badgeText + '</span>' : '';
       var clickAttr = isNotBackTab ? ' onclick="trackUnfollowClick(\'' + u + '\')"' : '';
       return '<div class="user-item' + (isChecked ? ' checked' : '') + '">' +
@@ -1282,7 +1556,7 @@
           '<div class="avatar">' + letter + '</div>' +
           '<div class="user-info"><span class="username">@' + u + '</span>' + badge + '</div>' +
         '</div>' +
-        '<div class="actions">' + wlBtn + '<a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank"' + clickAttr + '>' + i18n[lang].view + '</a></div>' +
+        '<div class="actions">' + wlBtn + '<a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank"' + clickAttr + '>' + t('view') + '</a></div>' +
       '</div>';
     }
 
@@ -1304,103 +1578,62 @@
       var ratioToAvg = (eng / avgEng).toFixed(1);
       var commentRatio = likes > 0 ? ((comments / likes) * 100).toFixed(1) : '0.0';
 
-      var timeStr = '';
-      if (p.takenAt) {
-        var dt = new Date(p.takenAt * 1000);
-        timeStr = dt.toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      }
+      var timeStr = p.takenAt ? new Date(p.takenAt * 1000).toLocaleString(t('locale'), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 
       var insights = [];
       if (lang === 'fa') {
-        if (eng / avgEng >= 1.3) {
-          insights.push('🔥 <b>عملکرد نسبت به پیج:</b> این پست ' + ratioToAvg + ' برابر میانگین پست‌های دیگه‌ت تعامل گرفته. موضوع و مدل اجرای این پست برای مخاطبات خیلی جذابه.');
-        } else if (eng / avgEng >= 0.8) {
-          insights.push('✨ <b>عملکرد نسبت به پیج:</b> تعامل این پست در حد نرمال و هم‌سطح میانگین پیجت بوده.');
-        } else {
-          insights.push('📉 <b>عملکرد نسبت به پیج:</b> تعامل این پست کمتر از میانگین پیجت بوده. احتمالاً کاور، ۳ ثانیه اول یا ساعت انتشارش کمتر مخاطب رو درگیر کرده.');
-        }
-
-        if (parseFloat(commentRatio) >= 8) {
-          insights.push('💬 <b>قدرت گفتگو بالا:</b> نسبت کامنت به لایک (' + commentRatio + '%) خیلی خوبه؛ الگوریتم اینستاگرام روی این سیگنال خیلی حساسه.');
-        } else {
-          insights.push('💬 <b>قدرت گفتگو:</b> نسبت کامنت به لایک ' + commentRatio + '% است. آخر کپشن یا ویدیو یک سوال کوتاه از مخاطب بپرس.');
-        }
-
-        if (p.isVideo && views > 0) {
-          var vRatio = likes > 0 ? ((likes / views) * 100).toFixed(1) : '0.0';
-          var reachNote = (followers.length > 0 && views > followers.length * 1.5)
-            ? 'بازدیدش از تعداد فالوورهات بیشتر شده؛ یعنی وارد اکسپلور یا ریلز افراد جدید شده.'
-            : 'بیشتر بازدیدها از سمت فالوورهای فعلی خودت بوده.';
-          insights.push('🎬 <b>الگوریتم ریلز:</b> حدود ' + vRatio + '% از بیننده‌ها لایک کرده‌اند. ' + reachNote);
-        }
-
-        if (shares > 0 || saves > 0) {
-          insights.push('📌 <b>سیگنال‌های طلایی:</b> ' + (saves > 0 ? (saves + ' ذخیره ') : '') + (shares > 0 ? ('و ' + shares + ' ارسال ') : '') + 'ثبت شده.');
-        }
+        insights.push((eng / avgEng >= 1.3 ? '🔥' : (eng / avgEng >= 0.8 ? '✨' : '📉')) + ' <b>عملکرد نسبت به پیج:</b> این پست ' + ratioToAvg + ' برابر میانگین پیجت تعامل گرفته.');
+        insights.push('💬 <b>قدرت گفتگو:</b> نسبت کامنت به لایک ' + commentRatio + '% است.');
+        if (p.isVideo && views > 0) insights.push('🎬 <b>ریلز:</b> حدود ' + (likes > 0 ? ((likes / views) * 100).toFixed(1) : '0.0') + '% از بیننده‌ها لایک کرده‌اند.');
       } else {
-        insights.push('📊 <b>Performance vs Avg:</b> ' + ratioToAvg + 'x your page average engagement.');
-        insights.push('💬 <b>Conversation Rate:</b> Comment-to-like ratio is ' + commentRatio + '%.');
+        insights.push('📊 <b>' + t('vsAvgLbl') + ':</b> ' + ratioToAvg + 'x');
+        insights.push('💬 <b>' + t('commentsLbl') + ' / ' + t('likesLbl') + ':</b> ' + commentRatio + '%');
+        if (p.isVideo && views > 0) insights.push('🎬 <b>' + t('likesLbl') + ' / ' + t('viewsLbl') + ':</b> ' + (likes > 0 ? ((likes / views) * 100).toFixed(1) : '0.0') + '%');
       }
 
-      var thumbHtml = p.thumb
-        ? '<img class="post-thumb" src="' + p.thumb + '" referrerpolicy="no-referrer" style="width:62px;height:62px;" onerror="this.style.display=\'none\'" />'
-        : '';
-
+      var thumbHtml = p.thumb ? '<img class="post-thumb" src="' + p.thumb + '" referrerpolicy="no-referrer" style="width:62px;height:62px;" onerror="this.style.display=\'none\'" />' : '';
       var extraStats = '';
-      if (views > 0) extraStats += '<div class="stat-box"><span>' + (lang === 'fa' ? 'بازدید' : 'Views') + '</span><strong class="accent-text">' + views.toLocaleString() + '</strong></div>';
-      if (shares > 0) extraStats += '<div class="stat-box"><span>' + (lang === 'fa' ? 'ارسال (Share)' : 'Shares') + '</span><strong class="success-text">' + shares.toLocaleString() + '</strong></div>';
-      if (saves > 0) extraStats += '<div class="stat-box"><span>' + (lang === 'fa' ? 'ذخیره (Save)' : 'Saves') + '</span><strong class="success-text">' + saves.toLocaleString() + '</strong></div>';
+      if (views > 0) extraStats += '<div class="stat-box"><span>' + t('viewsLbl') + '</span><strong class="accent-text">' + views.toLocaleString() + '</strong></div>';
+      if (shares > 0) extraStats += '<div class="stat-box"><span>' + t('sharesLbl') + '</span><strong class="success-text">' + shares.toLocaleString() + '</strong></div>';
+      if (saves > 0) extraStats += '<div class="stat-box"><span>' + t('savesLbl') + '</span><strong class="success-text">' + saves.toLocaleString() + '</strong></div>';
 
-      document.getElementById('modalPostTitle').innerText = lang === 'fa' ? '📊 تحلیل تخصصی پست' : '📊 Post Deep Insights';
+      document.getElementById('modalPostTitle').innerText = t('modalPostTitle');
       document.getElementById('modalPostBody').innerHTML =
         '<div class="post-body" style="margin-bottom:14px;">' +
           thumbHtml +
-          '<div class="post-main">' +
-            '<p class="post-cap" style="margin-bottom:4px;">' + (p.caption || (lang === 'fa' ? '(بدون کپشن)' : '(No caption)')) + '</p>' +
-            (timeStr ? '<span class="badge">🕒 ' + timeStr + '</span>' : '') +
-          '</div>' +
+          '<div class="post-main"><p class="post-cap" style="margin-bottom:4px;">' + (p.caption || t('noCap')) + '</p>' + (timeStr ? '<span class="badge">🕒 ' + timeStr + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="stats-grid-2">' +
-          '<div class="stat-box"><span>' + (lang === 'fa' ? 'لایک' : 'Likes') + '</span><strong>' + likes.toLocaleString() + '</strong></div>' +
-          '<div class="stat-box"><span>' + (lang === 'fa' ? 'کامنت' : 'Comments') + '</span><strong>' + comments.toLocaleString() + '</strong></div>' +
-          '<div class="stat-box"><span>' + (lang === 'fa' ? 'نرخ تعامل این پست' : 'Post ER') + '</span><strong class="success-text">' + postEr + '%</strong></div>' +
-          '<div class="stat-box"><span>' + (lang === 'fa' ? 'نسبت به میانگین' : 'vs Average') + '</span><strong class="accent-text">' + ratioToAvg + 'x</strong></div>' +
+          '<div class="stat-box"><span>' + t('likesLbl') + '</span><strong>' + likes.toLocaleString() + '</strong></div>' +
+          '<div class="stat-box"><span>' + t('commentsLbl') + '</span><strong>' + comments.toLocaleString() + '</strong></div>' +
+          '<div class="stat-box"><span>' + t('postErLbl') + '</span><strong class="success-text">' + postEr + '%</strong></div>' +
+          '<div class="stat-box"><span>' + t('vsAvgLbl') + '</span><strong class="accent-text">' + ratioToAvg + 'x</strong></div>' +
           extraStats +
         '</div>' +
-        '<div style="margin-top:12px;">' +
-          insights.map(function(line) { return '<div class="analysis-item">' + line + '</div>'; }).join('') +
-        '</div>' +
-        (p.code ? '<a class="btn btn-login" style="margin-top:12px;text-decoration:none;" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + i18n[lang].openPost + '</a>' : '');
+        '<div style="margin-top:12px;">' + insights.map(function(line) { return '<div class="analysis-item">' + line + '</div>'; }).join('') + '</div>' +
+        (p.code ? '<a class="btn btn-login" style="margin-top:12px;text-decoration:none;" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + t('openPost') + '</a>' : '');
 
       document.getElementById('postDetailModal').classList.remove('hidden');
     }
-    function closePostDetail() {
-      document.getElementById('postDetailModal').classList.add('hidden');
-    }
+    function closePostDetail() { document.getElementById('postDetailModal').classList.add('hidden'); }
 
     function renderContentAnalysis() {
       var proBadgeEl = document.getElementById('proAccountBadge');
       var sumEl = document.getElementById('contentSummary');
       var listEl = document.getElementById('postsList');
 
-      proBadgeEl.innerHTML = isProfessional ? '<span class="pro-badge">' + i18n[lang].proBadgeText + '</span>' : '';
+      proBadgeEl.innerHTML = isProfessional ? '<span class="pro-badge">' + t('proBadgeText') + '</span>' : '';
 
       if (!posts || !posts.length) {
-        sumEl.innerHTML = '<div class="summary-verdict">' + i18n[lang].noPosts + '</div>';
+        sumEl.innerHTML = '<div class="summary-verdict">' + t('noPosts') + '</div>';
         listEl.innerHTML = '';
         return;
       }
 
-      var totalEng = 0;
-      var totalViews = 0;
-      var videoCount = 0;
-      var bestPost = posts[0];
-
+      var totalEng = 0, totalViews = 0, videoCount = 0;
       posts.forEach(function(p) {
-        var eng = (p.likes || 0) + (p.comments || 0);
-        totalEng += eng;
+        totalEng += (p.likes || 0) + (p.comments || 0);
         if (p.views > 0) { totalViews += p.views; videoCount++; }
-        if (eng > ((bestPost.likes || 0) + (bestPost.comments || 0))) bestPost = p;
       });
 
       var avgEng = Math.max(1, Math.round(totalEng / posts.length));
@@ -1408,37 +1641,23 @@
       var engRateStr = engRate.toFixed(1) + '%';
       var avgViews = videoCount > 0 ? Math.round(totalViews / videoCount) : 0;
 
-      var verdict = lang === 'fa'
-        ? (engRate >= 5
-            ? '🔥 عملکرد پیجت خیلی خوبه! میانگین تعامل هر پستت حدود ' + avgEng + ' نفره.'
-            : (engRate >= 2 ? '✨ وضعیت تعامل پیجت نرمال و خوبه (میانگین ' + avgEng + ' تعامل در هر پست).' : '💡 میانگین تعامل هر پستت حدود ' + avgEng + ' نفره.'))
-        : ('Average engagement per post: ' + avgEng + ' (' + engRateStr + ').');
-
       sumEl.innerHTML =
         '<div class="stats-grid-2">' +
-          '<div class="stat-box"><span>' + (lang === 'fa' ? 'میانگین تعامل هر پست' : 'Avg Engagement') + '</span><strong class="accent-text">' + avgEng + '</strong></div>' +
-          '<div class="stat-box"><span>' + (lang === 'fa' ? 'نرخ تعامل پیج' : 'Engagement Rate') + '</span><strong class="success-text">' + engRateStr + '</strong></div>' +
+          '<div class="stat-box"><span>' + t('avgEngLbl') + '</span><strong class="accent-text">' + avgEng + '</strong></div>' +
+          '<div class="stat-box"><span>' + t('erLbl') + '</span><strong class="success-text">' + engRateStr + '</strong></div>' +
         '</div>' +
-        (avgViews > 0 ? '<div style="font-size:0.76rem;color:var(--muted);text-align:center;margin-bottom:6px;">' + (lang === 'fa' ? 'میانگین بازدید ریلزها: ' : 'Avg Reel Views: ') + '<b style="color:var(--neon-bright)">' + avgViews.toLocaleString() + '</b></div>' : '') +
-        '<div class="summary-verdict">' + verdict + '</div>';
+        (avgViews > 0 ? '<div style="font-size:0.76rem;color:var(--muted);text-align:center;margin-bottom:6px;">' + t('avgViewsLbl') + '<b style="color:var(--neon-bright)">' + avgViews.toLocaleString() + '</b></div>' : '');
 
       listEl.innerHTML = posts.map(function(p, idx) {
         var eng = (p.likes || 0) + (p.comments || 0);
         var ratio = eng / avgEng;
         var pillClass = ratio >= 1.35 ? '' : (ratio >= 0.8 ? 'mid' : 'low');
-        var insight = lang === 'fa'
-          ? (ratio >= 1.35 ? ('🔥 عملکرد عالی! ' + ratio.toFixed(1) + ' برابر میانگین پیجت تعامل گرفته.') : (ratio >= 0.8 ? '✨ عملکرد متعادل و هم‌سطح میانگین پیج.' : '📉 تعامل این پست کمتر از میانگین پیجت بوده.'))
-          : (ratio.toFixed(1) + 'x vs average');
-
-        var typeLabel = p.isVideo ? (lang === 'fa' ? '🎬 ریلز / ویدیو' : '🎬 Reel') : (lang === 'fa' ? '📷 پست' : '📷 Post');
-        var capText = p.caption ? p.caption : (lang === 'fa' ? '(بدون کپشن)' : '(No caption)');
-        var linkHtml = p.code ? '<a class="mini-btn" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + i18n[lang].openPost + '</a>' : '';
-        var detailBtnHtml = isProfessional
-          ? '<button class="mini-btn mini-btn-accent" onclick="openPostDetail(' + idx + ')">' + i18n[lang].detailsBtn + '</button>'
-          : '';
-        var thumbHtml = p.thumb
-          ? '<img class="post-thumb" src="' + p.thumb + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display=\'none\'" />'
-          : '';
+        var insight = (ratio >= 1.35 ? '🔥 ' : (ratio >= 0.8 ? '✨ ' : '📉 ')) + ratio.toFixed(1) + 'x ' + t('vsAvgLbl');
+        var typeLabel = p.isVideo ? t('reelLbl') : t('postLbl');
+        var capText = p.caption ? p.caption : t('noCap');
+        var linkHtml = p.code ? '<a class="mini-btn" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + t('openPost') + '</a>' : '';
+        var detailBtnHtml = isProfessional ? '<button class="mini-btn mini-btn-accent" onclick="openPostDetail(' + idx + ')">' + t('detailsBtn') + '</button>' : '';
+        var thumbHtml = p.thumb ? '<img class="post-thumb" src="' + p.thumb + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display=\'none\'" />' : '';
 
         return '<div class="post-card">' +
           '<div class="post-top"><span class="post-type">' + typeLabel + '</span><div class="actions">' + detailBtnHtml + linkHtml + '</div></div>' +
@@ -1461,7 +1680,7 @@
     function renderAll() {
       document.getElementById('activeAccPill').innerText = '👤 @' + (activeAccount || 'account') + ' ▾';
       var syncEl = document.getElementById('lastSyncText');
-      syncEl.innerText = lastSync ? (i18n[lang].lastSyncPrefix + lastSync) : '';
+      syncEl.innerText = lastSync ? (t('lastSyncPrefix') + lastSync) : '';
 
       var notBack = getListByTab('notBack');
       document.getElementById('statFollowers').innerText = followers.length;
@@ -1477,9 +1696,8 @@
         ring.style.stroke = score >= 75 ? '#a3e635' : (score >= 55 ? '#facc15' : '#fb7185');
       }
 
-      // Real History Chart
       var chartEl = document.getElementById('growthChart');
-      var hist = scanHistory.length ? scanHistory : [{ label: lang === 'fa' ? 'امروز' : 'Today', followers: followers.length }];
+      var hist = scanHistory.length ? scanHistory : [{ label: t('today'), followers: followers.length }];
       var maxF = Math.max.apply(null, hist.map(function(x) { return x.followers; }).concat([1]));
       var minF = Math.min.apply(null, hist.map(function(x) { return x.followers; }));
       chartEl.innerHTML = hist.map(function(item, idx) {
@@ -1493,13 +1711,13 @@
 
       var dashNewF = document.getElementById('dashNewFollowers');
       dashNewF.innerHTML = newFollowers.length
-        ? newFollowers.map(function(u) { return userCardHTML(u, lang === 'fa' ? 'فالوور جدید' : 'New follower', false, false); }).join('')
-        : '<p style="color:var(--muted);font-size:0.78rem;text-align:center;">' + i18n[lang].empty + '</p>';
+        ? newFollowers.map(function(u) { return userCardHTML(u, t('newFollowerBadge'), false, false); }).join('')
+        : '<p style="color:var(--muted);font-size:0.78rem;text-align:center;">' + t('empty') + '</p>';
 
       var dashUnf = document.getElementById('dashNewUnfollowers');
       dashUnf.innerHTML = newUnfollowers.length
-        ? newUnfollowers.map(function(u) { return userCardHTML(u, lang === 'fa' ? 'آنفالو جدید' : 'New unfollower', false, false); }).join('')
-        : '<p style="color:var(--muted);font-size:0.78rem;text-align:center;">' + i18n[lang].empty + '</p>';
+        ? newUnfollowers.map(function(u) { return userCardHTML(u, t('newUnfollowerBadge'), false, false); }).join('')
+        : '<p style="color:var(--muted);font-size:0.78rem;text-align:center;">' + t('empty') + '</p>';
 
       renderRelList();
       renderContentAnalysis();
@@ -1528,11 +1746,11 @@
       box.innerHTML =
         '<div class="safe-bar">' +
           '<div class="safe-bar-top">' +
-            '<span>🛡️ ' + (lang === 'fa' ? 'سقف ایمن آنفالو در ۱ ساعت اخیر:' : 'Safe hourly unfollow limit:') + ' <b style="color:' + (warn ? 'var(--danger)' : 'var(--neon)') + '">' + count + ' / ' + limit + '</b></span>' +
-            (checkedUnfollows.length ? '<button class="mini-btn" style="padding:3px 8px;font-size:0.68rem;" onclick="clearCheckedUnfollows()">' + (lang === 'fa' ? 'پاک کردن تیک‌ها' : 'Clear') + '</button>' : '') +
+            '<span>🛡️ ' + t('safeLimitLabel') + ' <b style="color:' + (warn ? 'var(--danger)' : 'var(--neon)') + '">' + count + ' / ' + limit + '</b></span>' +
+            (checkedUnfollows.length ? '<button class="mini-btn" style="padding:3px 8px;font-size:0.68rem;" onclick="clearCheckedUnfollows()">' + t('clearChecks') + '</button>' : '') +
           '</div>' +
           '<div class="safe-bar-track"><div class="safe-bar-fill' + (warn ? ' warn' : '') + '" style="width:' + pct + '%"></div></div>' +
-          (warn ? '<div style="font-size:0.72rem;color:var(--danger);margin-top:6px;">⚠️ ' + (lang === 'fa' ? 'به سقف ایمن رسیدی؛ برای امنیت پیج ۱ ساعت صبر کن.' : 'Hourly limit reached; wait 1 hour to stay safe.') + '</div>' : '') +
+          (warn ? '<div style="font-size:0.72rem;color:var(--danger);margin-top:6px;">⚠️ ' + t('safeWarn') + '</div>' : '') +
         '</div>';
     }
 
@@ -1545,41 +1763,17 @@
       }
       box.classList.remove('hidden');
 
-      var guideHtml = lang === 'fa'
-        ? '<div class="pending-guide-box">' +
-            '<strong>📖 راهنمای دریافت فایل ZIP از اینستاگرام:</strong>' +
-            '<ol>' +
-              '<li>وارد تنظیمات اینستاگرام و بخش <b>Accounts Center</b> شوید.</li>' +
-              '<li>روی <b>Your information and permissions</b> بزنید.</li>' +
-              '<li>گزینه <b>Export your information</b> و سپس <b>Export to device</b> را انتخاب کنید.</li>' +
-              '<li>فقط تیک <b>Followers and following</b> را بگذارید.</li>' +
-              '<li>بازه را روی <b>All time</b> و فرمت را حتماً روی <b>JSON</b> بگذارید و دانلود کنید.</li>' +
-              '<li>فایل ZIP دانلودشده را همین بالا آپلود کنید تا لیست درخواست‌های معلق باز شود.</li>' +
-            '</ol>' +
-          '</div>'
-        : '<div class="pending-guide-box">' +
-            '<strong>📖 How to get your Instagram ZIP:</strong>' +
-            '<ol>' +
-              '<li>Go to Instagram Settings &gt; <b>Accounts Center</b>.</li>' +
-              '<li>Tap <b>Your information and permissions</b>.</li>' +
-              '<li>Select <b>Export your information</b> &gt; <b>Export to device</b>.</li>' +
-              '<li>Select only <b>Followers and following</b>.</li>' +
-              '<li>Set date range to <b>All time</b> and format to <b>JSON</b>, then download.</li>' +
-            '</ol>' +
-          '</div>';
-
+      var stepsHtml = (i18n[lang].guideSteps || []).map(function(s) { return '<li>' + s + '</li>'; }).join('');
       box.innerHTML =
         '<div class="pending-zip-box">' +
-          '<p class="pending-zip-title">' + (lang === 'fa' ? '📦 خواننده فایل ZIP درخواست‌های معلق' : '📦 Pending Requests ZIP Reader') + '</p>' +
-          '<p class="pending-zip-desc">' + (lang === 'fa'
-            ? 'اینستاگرام لیست درخواست‌های معلق را فقط داخل فایل خروجی ZIP قرار می‌دهد. فایل ZIP خود را همین‌جا آپلود کنید:'
-            : 'Instagram only includes pending follow requests in its ZIP export. Upload your ZIP file here:') + '</p>' +
+          '<p class="pending-zip-title">' + t('pendingZipTitle') + '</p>' +
+          '<p class="pending-zip-desc">' + t('pendingZipDesc') + '</p>' +
           '<label class="btn btn-primary" style="margin-bottom:4px;">' +
-            '<span>' + (lang === 'fa' ? '📁 انتخاب و آپلود فایل ZIP اینستاگرام' : '📁 Select & Upload Instagram ZIP') + '</span>' +
+            '<span>' + t('pendingZipBtn') + '</span>' +
             '<input type="file" accept=".zip" onchange="handlePendingZipUpload(event)" hidden />' +
           '</label>' +
           (pendingStatusMsg ? '<div class="status-text" style="margin-top:8px;">' + pendingStatusMsg + '</div>' : '') +
-          guideHtml +
+          '<div class="pending-guide-box"><strong>' + t('guideTitle') + '</strong><ol>' + stepsHtml + '</ol></div>' +
         '</div>';
     }
 
@@ -1592,13 +1786,13 @@
       if (!list.length) {
         el.innerHTML = currentRelTab === 'pending'
           ? ''
-          : '<p style="text-align:center;color:var(--muted);font-size:0.82rem;padding:18px 0;">' + i18n[lang].empty + '</p>';
+          : '<p style="text-align:center;color:var(--muted);font-size:0.82rem;padding:18px 0;">' + t('empty') + '</p>';
         return;
       }
       var isPending = currentRelTab === 'pending';
       var isNotBack = currentRelTab === 'notBack';
       el.innerHTML = list.map(function(u) {
-        return userCardHTML(u, isPending ? i18n[lang].pendingBadge : '', !isPending, isNotBack);
+        return userCardHTML(u, isPending ? t('pendingBadge') : '', !isPending, isNotBack);
       }).join('');
     }
 
@@ -1639,7 +1833,7 @@
 
       btn.classList.add('spinning');
       banner.classList.remove('hidden');
-      bannerText.innerText = lang === 'fa' ? 'در حال همگام‌سازی در پس‌زمینه...' : 'Syncing in background...';
+      bannerText.innerText = t('syncingBg');
 
       try {
         var result = await window.Capacitor.Plugins.InstagramLogin.silentSync();
@@ -1651,7 +1845,7 @@
         var uname = (result && result.username) ? result.username : activeAccount;
         if (f1.length || f2.length) {
           processData(f1, f2, pList, pendList, isPro, uname, true);
-          bannerText.innerText = lang === 'fa' ? '✅ اطلاعات بروزرسانی شد.' : '✅ Updated successfully.';
+          bannerText.innerText = t('syncDone');
           setTimeout(function() { banner.classList.add('hidden'); }, 2500);
         } else {
           banner.classList.add('hidden');
@@ -1665,7 +1859,7 @@
           startInstagramLogin();
           return;
         }
-        bannerText.innerText = lang === 'fa' ? ('خطا در بروزرسانی: ' + msg) : ('Sync error: ' + msg);
+        bannerText.innerText = t('syncErr') + msg;
         setTimeout(function() { banner.classList.add('hidden'); }, 4500);
       } finally {
         isSyncing = false;
@@ -1676,13 +1870,11 @@
     async function startInstagramLogin() {
       document.getElementById('errorBox').innerText = '';
       if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.InstagramLogin) {
-        document.getElementById('statusMsg').innerText = lang === 'fa'
-          ? 'پلاگین لاگین شناسایی نشد (فقط داخل اپ اندروید کار می‌کند).'
-          : 'Login plugin not found.';
+        document.getElementById('statusMsg').innerText = t('loginFail');
         return;
       }
       try {
-        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال باز کردن اینستاگرام...' : 'Opening Instagram...';
+        document.getElementById('statusMsg').innerText = t('openingIg');
         var result = await window.Capacitor.Plugins.InstagramLogin.openLogin();
         var f1 = result && result.followers ? result.followers : [];
         var f2 = result && result.following ? result.following : [];
@@ -1690,12 +1882,10 @@
         var pendList = result && result.pending ? result.pending : [];
         var isPro = !!(result && result.isProfessional);
         var uname = (result && result.username) ? result.username : 'my_account';
-        if (!f1.length && !f2.length) {
-          throw new Error(lang === 'fa' ? 'لیستی دریافت نشد.' : 'No lists received.');
-        }
+        if (!f1.length && !f2.length) throw new Error('No lists');
         processData(f1, f2, pList, pendList, isPro, uname, true);
       } catch (err) {
-        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود لغو شد یا خطایی رخ داد.' : 'Login cancelled or failed.';
+        document.getElementById('statusMsg').innerText = t('loginFail');
         document.getElementById('errorBox').innerText = err && err.message ? err.message : String(err);
       }
     }
