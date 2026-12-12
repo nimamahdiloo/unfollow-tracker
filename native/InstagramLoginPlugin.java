@@ -209,6 +209,7 @@ public class InstagramLoginPlugin extends Plugin {
             JSONArray f1 = obj.optJSONArray("followers");
             JSONArray f2 = obj.optJSONArray("following");
             JSONArray postsArr = obj.optJSONArray("posts");
+            JSONArray pendingArr = obj.optJSONArray("pending");
 
             JSArray jsF1 = new JSArray();
             if (f1 != null) {
@@ -217,6 +218,10 @@ public class InstagramLoginPlugin extends Plugin {
             JSArray jsF2 = new JSArray();
             if (f2 != null) {
                 for (int i = 0; i < f2.length(); i++) jsF2.put(f2.getString(i));
+            }
+            JSArray jsPending = new JSArray();
+            if (pendingArr != null) {
+                for (int i = 0; i < pendingArr.length(); i++) jsPending.put(pendingArr.getString(i));
             }
             JSArray jsPosts = new JSArray();
             if (postsArr != null) {
@@ -241,6 +246,7 @@ public class InstagramLoginPlugin extends Plugin {
             ret.put("followers", jsF1);
             ret.put("following", jsF2);
             ret.put("posts", jsPosts);
+            ret.put("pending", jsPending);
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("Parse error: " + e.getMessage());
@@ -303,6 +309,40 @@ public class InstagramLoginPlugin extends Plugin {
                 "      await sleep(randDelay(1800, 3500));" +
                 "    }" +
                 "    return Array.from(new Set(users));" +
+                "  }" +
+                "  async function fetchPendingRequests() {" +
+                "    var pending = [];" +
+                "    try {" +
+                "      report('در حال بررسی درخواست‌های فالو معلق...');" +
+                "      var cursor = '';" +
+                "      for (var p = 0; p < 8; p++) {" +
+                "        var url = '/accounts/access_tool/current_follow_requests?__a=1&__d=dis' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');" +
+                "        var res = await fetch(url, { method: 'GET', credentials: 'include', headers: headers });" +
+                "        if (!res.ok) break;" +
+                "        var txt = await res.text();" +
+                "        var d = null;" +
+                "        try { d = JSON.parse(txt); } catch(e) {}" +
+                "        if (!d || !d.data || !d.data.data) break;" +
+                "        d.data.data.forEach(function(it) {" +
+                "          if (it && it.text) pending.push(String(it.text).trim().toLowerCase());" +
+                "        });" +
+                "        cursor = d.data.cursor || '';" +
+                "        if (!cursor) break;" +
+                "        await sleep(randDelay(1000, 1800));" +
+                "      }" +
+                "      if (!pending.length) {" +
+                "        var rh = await fetch('/accounts/access_tool/current_follow_requests/', { method: 'GET', credentials: 'include' });" +
+                "        if (rh.ok) {" +
+                "          var html = await rh.text();" +
+                "          var re = /\"text\":\"([a-zA-Z0-9._]+)\"/g;" +
+                "          var m;" +
+                "          while ((m = re.exec(html)) !== null) {" +
+                "            if (m[1]) pending.push(m[1].trim().toLowerCase());" +
+                "          }" +
+                "        }" +
+                "      }" +
+                "    } catch(e) {}" +
+                "    return Array.from(new Set(pending));" +
                 "  }" +
                 "  function findPostsInObj(obj, out, seen, targetUid) {" +
                 "    if (!obj || typeof obj !== 'object' || out.length >= 12) return;" +
@@ -418,8 +458,10 @@ public class InstagramLoginPlugin extends Plugin {
                 "  await sleep(randDelay(1800, 3000));" +
                 "  var f2 = await fetchList('following');" +
                 "  await sleep(randDelay(1200, 2200));" +
+                "  var pending = await fetchPendingRequests();" +
+                "  await sleep(randDelay(1000, 1800));" +
                 "  var posts = await fetchPosts();" +
-                "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2, posts: posts }));" +
+                "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2, posts: posts, pending: pending }));" +
                 "} catch (e) {" +
                 "  IgBridge.onError(e && e.message ? e.message : String(e));" +
                 "}" +
