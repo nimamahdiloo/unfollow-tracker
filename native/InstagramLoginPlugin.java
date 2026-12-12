@@ -127,16 +127,18 @@ public class InstagramLoginPlugin extends Plugin {
                 "try {" +
                 "  var ov = document.createElement('div');" +
                 "  ov.id = 'ut-overlay';" +
-                "  ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(9,13,22,0.95);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;direction:rtl;';" +
-                "  ov.innerHTML = '<div style=\"font-size:2rem;margin-bottom:12px;\">⏳</div><h3 style=\"margin:0 0 8px;color:#38bdf8;\">ورود موفق!</h3><p id=\"ut-msg\" style=\"margin:0;color:#cbd5e1;font-size:14px;\">در حال دریافت لیست فالوورها و فالوینگ‌ها... لطفاً صفحه را نبندید.</p>';" +
+                "  ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(9,13,22,0.96);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;direction:rtl;';" +
+                "  ov.innerHTML = '<div style=\"font-size:2.2rem;margin-bottom:12px;\">⏳</div><h3 style=\"margin:0 0 8px;color:#38bdf8;\">در حال همگام‌سازی...</h3><p id=\"ut-msg\" style=\"margin:0;color:#cbd5e1;font-size:14px;line-height:1.7;\">در حال دریافت لیست فالوورها و فالوینگ‌ها... لطفاً صفحه را نبندید.</p>';" +
                 "  document.body.appendChild(ov);" +
                 "  var msgEl = document.getElementById('ut-msg');" +
                 "  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }" +
+                "  function randDelay(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }" +
                 "  async function fetchList(type) {" +
                 "    var users = [];" +
                 "    var maxId = '';" +
                 "    var page = 0;" +
-                "    while (page < 40) {" +
+                "    var retries = 0;" +
+                "    while (page < 100) {" +
                 "      var url = '/api/v1/friendships/' + '" + userId + "' + '/' + type + '/?count=50' + (maxId ? '&max_id=' + encodeURIComponent(maxId) : '');" +
                 "      var res = await fetch(url, {" +
                 "        method: 'GET'," +
@@ -148,10 +150,17 @@ public class InstagramLoginPlugin extends Plugin {
                 "        }" +
                 "      });" +
                 "      if (res.status === 429) {" +
+                "        if (retries < 2) {" +
+                "          retries++;" +
+                "          msgEl.innerText = 'محدودیت موقت اینستاگرام؛ صبر هوشمند ۱۰ ثانیه‌ای (تلاش ' + retries + ' از ۲)...';" +
+                "          await sleep(10000);" +
+                "          continue;" +
+                "        }" +
                 "        if (users.length > 0) break;" +
                 "        throw new Error('HTTP 429: اینستاگرام موقتاً درخواست را محدود کرد.');" +
                 "      }" +
                 "      if (!res.ok) throw new Error('HTTP ' + res.status);" +
+                "      retries = 0;" +
                 "      var data = await res.json();" +
                 "      if (data && data.users) {" +
                 "        data.users.forEach(function(u){ if (u.username) users.push(u.username.trim().toLowerCase()); });" +
@@ -160,12 +169,12 @@ public class InstagramLoginPlugin extends Plugin {
                 "      maxId = data.next_max_id;" +
                 "      page++;" +
                 "      if (!maxId) break;" +
-                "      await sleep(1600);" +
+                "      await sleep(randDelay(1800, 3500));" +
                 "    }" +
                 "    return Array.from(new Set(users));" +
                 "  }" +
                 "  var f1 = await fetchList('followers');" +
-                "  await sleep(1800);" +
+                "  await sleep(randDelay(2200, 3800));" +
                 "  var f2 = await fetchList('following');" +
                 "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2 }));" +
                 "} catch (e) {" +
