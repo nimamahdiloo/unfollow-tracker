@@ -293,6 +293,7 @@
       <div id="sec-relations" class="hidden">
         <div class="tabs">
           <button class="tab-btn active" onclick="setRelTab('notBack', this)" data-i18n="tabNotBack">فالوت نکردند</button>
+          <button class="tab-btn" onclick="setRelTab('pending', this)" data-i18n="tabPending">درخواست‌های معلق</button>
           <button class="tab-btn" onclick="setRelTab('fans', this)" data-i18n="tabFans">طرفداران</button>
           <button class="tab-btn" onclick="setRelTab('mutuals', this)" data-i18n="tabMutuals">متقابل</button>
           <button class="tab-btn" onclick="setRelTab('whitelist', this)" data-i18n="tabWhitelist">لیست سفید</button>
@@ -347,6 +348,7 @@
     var followers = [];
     var following = [];
     var posts = [];
+    var pendingRequests = [];
     var newUnfollowers = [];
     var lastSync = '';
     var whitelist = [];
@@ -375,7 +377,7 @@
         healthTitle: 'نمره سلامت پیج', healthDesc: 'بر اساس نسبت فالوور به فالوینگ و پایداری',
         growthTitle: '📈 روند فعالیت ۷ روز اخیر', growthDesc: 'نمایش الگوی تغییرات فالوورها',
         newUnfollowersTitle: '🚨 آنفالورهای جدید (نسبت به اسکن قبل)',
-        tabNotBack: 'فالوت نکردند', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
+        tabNotBack: 'فالوت نکردند', tabPending: 'درخواست‌های معلق', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
         exportCsv: '⬇ دانلود خروجی CSV',
         contentTitle: '⚡ تحلیل محتوا به زبان ساده',
         contentSub: 'خلاصه عملکرد ۱۲ پست و ریلز اخیر پیج شما بدون نمودارهای پیچیده',
@@ -384,6 +386,7 @@
         uploadNew: 'آپلود فایل جدید / بازگشت به شروع', navDash: 'داشبورد', navRel: 'روابط', navEng: 'محتوا', navGuide: 'راهنما',
         searchPh: 'جستجوی نام کاربری...', view: 'پروفایل', openPost: 'مشاهده پست', empty: 'موردی یافت نشد.',
         noPosts: 'هنوز پستی دریافت نشده. یک بار دکمه رفرش (🔄) بالای صفحه را بزنید.',
+        pendingBadge: 'در انتظار تایید',
         lastSyncPrefix: 'آخرین بروزرسانی: ',
         days: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
       },
@@ -399,7 +402,7 @@
         healthTitle: 'Page Health Score', healthDesc: 'Based on follower ratio & stability',
         growthTitle: '📈 7-Day Activity Trend', growthDesc: 'Follower activity overview',
         newUnfollowersTitle: '🚨 New Unfollowers (Since last scan)',
-        tabNotBack: 'Not Back', tabFans: 'Fans', tabMutuals: 'Mutuals', tabWhitelist: 'Whitelist',
+        tabNotBack: 'Not Back', tabPending: 'Pending Requests', tabFans: 'Fans', tabMutuals: 'Mutuals', tabWhitelist: 'Whitelist',
         exportCsv: '⬇ Export CSV',
         contentTitle: '⚡ Simple Content Insights',
         contentSub: 'Easy-to-read summary of your last 12 posts & reels',
@@ -408,6 +411,7 @@
         uploadNew: 'Upload New File / Start Screen', navDash: 'Dashboard', navRel: 'Relations', navEng: 'Content', navGuide: 'Guide',
         searchPh: 'Search username...', view: 'Profile', openPost: 'Open Post', empty: 'No items found.',
         noPosts: 'No posts loaded yet. Tap the refresh (🔄) button at the top.',
+        pendingBadge: 'Pending approval',
         lastSyncPrefix: 'Last sync: ',
         days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       }
@@ -443,7 +447,9 @@
 
     function extractUsernames(jsonData) {
       var users = [];
-      var list = Array.isArray(jsonData) ? jsonData : (jsonData.relationships_following || jsonData.relationships_followers || []);
+      var list = Array.isArray(jsonData)
+        ? jsonData
+        : (jsonData.relationships_following || jsonData.relationships_followers || jsonData.relationships_follow_requests_sent || []);
       list.forEach(function(item) {
         var val = '';
         if (item.string_list_data && item.string_list_data[0] && item.string_list_data[0].value) {
@@ -467,7 +473,7 @@
       document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال تحلیل فایل...' : 'Analyzing ZIP...';
       try {
         var zip = await JSZip.loadAsync(file);
-        var f1 = [], f2 = [];
+        var f1 = [], f2 = [], pend = [];
         var names = Object.keys(zip.files);
         for (var i = 0; i < names.length; i++) {
           var name = names[i];
@@ -478,14 +484,18 @@
           if (lowerName === 'following.json' || lowerName.endsWith('/following.json')) {
             f2 = f2.concat(extractUsernames(JSON.parse(await zip.files[name].async('string'))));
           }
+          if (lowerName.indexOf('pending_follow_requests') !== -1 && lowerName.endsWith('.json')) {
+            pend = pend.concat(extractUsernames(JSON.parse(await zip.files[name].async('string'))));
+          }
         }
         f1 = Array.from(new Set(f1));
         f2 = Array.from(new Set(f2));
+        pend = Array.from(new Set(pend));
         if (!f1.length && !f2.length) {
           document.getElementById('statusMsg').innerText = lang === 'fa' ? 'فایل JSON معتبر پیدا نشد.' : 'No valid JSON found.';
           return;
         }
-        processData(f1, f2, [], true);
+        processData(f1, f2, [], pend, true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'خطا در خواندن فایل ZIP.' : 'Error reading ZIP file.';
       }
@@ -494,19 +504,21 @@
     function loadDemoData() {
       var demoF1 = ['ali_rezaei', 'sara.art', 'mohammad_dev', 'nima_studio', 'parisa_99', 'mina_design', 'kian_music'];
       var demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
+      var demoPending = ['private_artist', 'design_club'];
       var demoPosts = [
         { code: 'demo1', likes: 420, comments: 34, views: 5400, isVideo: true, caption: 'پشت صحنه ساخت انیمیشن جدید با هوش مصنوعی...', takenAt: Math.floor(Date.now()/1000) - 86400, thumb: '' },
         { code: 'demo2', likes: 185, comments: 12, views: 0, isVideo: false, caption: 'معرفی ابزارهای کاربردی این هفته برای تولید محتوا', takenAt: Math.floor(Date.now()/1000) - 259200, thumb: '' },
         { code: 'demo3', likes: 95, comments: 5, views: 1100, isVideo: true, caption: 'تست نورپردازی جدید استودیو', takenAt: Math.floor(Date.now()/1000) - 518400, thumb: '' }
       ];
-      processData(demoF1, demoF2, demoPosts, false);
+      processData(demoF1, demoF2, demoPosts, demoPending, false);
       newUnfollowers = ['old_friend_1', 'ex_colleague'];
       renderAll();
     }
 
-    function processData(newF1, newF2, newPosts, saveToStorage) {
+    function processData(newF1, newF2, newPosts, newPending, saveToStorage) {
       var cleanF1 = Array.from(new Set((newF1 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanF2 = Array.from(new Set((newF2 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
+      var cleanPending = Array.from(new Set((newPending || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanPosts = Array.isArray(newPosts) ? newPosts : [];
 
       if (saveToStorage) {
@@ -520,6 +532,7 @@
           localStorage.setItem('last_followers', JSON.stringify(cleanF1));
           localStorage.setItem('last_following', JSON.stringify(cleanF2));
           localStorage.setItem('last_posts', JSON.stringify(cleanPosts));
+          localStorage.setItem('last_pending', JSON.stringify(cleanPending));
           localStorage.setItem('last_unfollowers', JSON.stringify(newUnfollowers));
           localStorage.setItem('last_sync', lastSync);
         } catch(e) {}
@@ -528,6 +541,7 @@
       followers = cleanF1;
       following = cleanF2;
       posts = cleanPosts;
+      pendingRequests = cleanPending;
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
@@ -540,10 +554,11 @@
         var savedF1 = JSON.parse(localStorage.getItem('last_followers') || '[]');
         var savedF2 = JSON.parse(localStorage.getItem('last_following') || '[]');
         var savedPosts = JSON.parse(localStorage.getItem('last_posts') || '[]');
+        var savedPending = JSON.parse(localStorage.getItem('last_pending') || '[]');
         if (savedF1.length || savedF2.length) {
           newUnfollowers = JSON.parse(localStorage.getItem('last_unfollowers') || '[]');
           lastSync = localStorage.getItem('last_sync') || '';
-          processData(savedF1, savedF2, savedPosts, false);
+          processData(savedF1, savedF2, savedPosts, savedPending, false);
         }
       } catch(e) {}
 
@@ -565,6 +580,7 @@
 
     function getListByTab(tab) {
       if (tab === 'notBack') return following.filter(function(u) { return followers.indexOf(u) === -1 && whitelist.indexOf(u) === -1; });
+      if (tab === 'pending') return pendingRequests;
       if (tab === 'fans') return followers.filter(function(u) { return following.indexOf(u) === -1; });
       if (tab === 'mutuals') return followers.filter(function(u) { return following.indexOf(u) !== -1; });
       if (tab === 'whitelist') return whitelist;
@@ -749,7 +765,10 @@
         el.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:0.85rem;padding:18px 0;">' + i18n[lang].empty + '</p>';
         return;
       }
-      el.innerHTML = list.map(function(u) { return userCardHTML(u, '', true); }).join('');
+      var isPending = currentRelTab === 'pending';
+      el.innerHTML = list.map(function(u) {
+        return userCardHTML(u, isPending ? i18n[lang].pendingBadge : '', !isPending);
+      }).join('');
     }
 
     function exportCSV() {
@@ -798,8 +817,9 @@
         var f1 = result && result.followers ? result.followers : [];
         var f2 = result && result.following ? result.following : [];
         var pList = result && result.posts ? result.posts : [];
+        var pendList = result && result.pending ? result.pending : [];
         if (f1.length || f2.length) {
-          processData(f1, f2, pList, true);
+          processData(f1, f2, pList, pendList, true);
           bannerText.innerText = lang === 'fa' ? '✅ اطلاعات و تحلیل محتوا بروزرسانی شد.' : '✅ Updated successfully.';
           setTimeout(function() { banner.classList.add('hidden'); }, 2500);
         } else {
@@ -836,10 +856,11 @@
         var f1 = result && result.followers ? result.followers : [];
         var f2 = result && result.following ? result.following : [];
         var pList = result && result.posts ? result.posts : [];
+        var pendList = result && result.pending ? result.pending : [];
         if (!f1.length && !f2.length) {
           throw new Error(lang === 'fa' ? 'لیستی دریافت نشد.' : 'No lists received.');
         }
-        processData(f1, f2, pList, true);
+        processData(f1, f2, pList, pendList, true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود لغو شد یا خطایی رخ داد.' : 'Login cancelled or failed.';
         document.getElementById('errorBox').innerText = err && err.message ? err.message : String(err);
