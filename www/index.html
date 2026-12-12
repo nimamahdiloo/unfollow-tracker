@@ -45,7 +45,7 @@
     .flex-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .hidden { display: none !important; }
     .status-text { text-align: center; font-size: 0.85rem; color: var(--primary); margin: 8px 0; word-break: break-word; }
-    .error-box { color: #fda4af; font-size: 0.78rem; margin-top: 8px; text-align: center; }
+    .error-box { color: #fda4af; font-size: 0.78rem; margin-top: 8px; text-align: center; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -363,9 +363,19 @@
             'Cookie': cookie,
             'X-IG-App-ID': '936619743392459',
             'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
+            'Referer': 'https://www.instagram.com/',
+            'Accept': '*/*',
             'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
           }
         });
+
+        if (res.status !== 200) {
+          throw new Error('HTTP ' + res.status + ' - ' + (typeof res.data === 'string' ? res.data.slice(0, 120) : ''));
+        }
+        if (!res.data || (typeof res.data === 'string' && !res.data.trim())) {
+          throw new Error('Empty response (Status ' + res.status + ')');
+        }
 
         var data = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
         if (!data || !data.users) break;
