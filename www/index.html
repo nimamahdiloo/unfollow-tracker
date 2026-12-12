@@ -168,6 +168,26 @@
     .mini-btn { background: var(--card-light); color: var(--text); border: 1px solid var(--card-border); padding: 7px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 600; cursor: pointer; text-decoration: none; }
     .mini-btn-accent { background: rgba(56, 189, 248, 0.16); color: var(--primary); border-color: rgba(56, 189, 248, 0.35); }
 
+    .pending-zip-box {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .pending-zip-title { font-size: 0.86rem; font-weight: 700; color: var(--primary); margin: 0 0 6px; }
+    .pending-zip-desc { font-size: 0.76rem; color: var(--muted); margin: 0 0 12px; line-height: 1.65; }
+    .pending-guide-box {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .pending-guide-box strong { font-size: 0.8rem; color: var(--text); display: block; margin-bottom: 6px; }
+    .pending-guide-box ol { margin: 0; padding-inline-start: 18px; font-size: 0.76rem; color: var(--muted); line-height: 1.85; }
+    .pending-guide-box b { color: var(--text); }
+
     .post-card {
       background: rgba(15, 23, 42, 0.62); border: 1px solid var(--card-border);
       border-radius: 16px; padding: 14px; margin-bottom: 11px;
@@ -203,7 +223,6 @@
       border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 8px;
     }
 
-    /* Post Detail Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       backdrop-filter: blur(8px); z-index: 300;
@@ -330,6 +349,7 @@
         </div>
         <input type="text" id="searchInput" class="search-input" placeholder="جستجوی نام کاربری..." oninput="renderRelList()" />
         <button class="btn btn-outline" onclick="exportCSV()" data-i18n="exportCsv">⬇ دانلود خروجی CSV</button>
+        <div id="pendingZipArea" class="hidden"></div>
         <div id="relList"></div>
       </div>
 
@@ -391,6 +411,7 @@
     var following = [];
     var posts = [];
     var pendingRequests = [];
+    var pendingStatusMsg = '';
     var isProfessional = false;
     var newUnfollowers = [];
     var lastSync = '';
@@ -546,6 +567,53 @@
       }
     }
 
+    async function handlePendingZipUpload(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      if (typeof JSZip === 'undefined') {
+        pendingStatusMsg = lang === 'fa' ? 'کتابخانه ZIP بارگذاری نشد.' : 'ZIP library not loaded.';
+        renderRelList();
+        return;
+      }
+      pendingStatusMsg = lang === 'fa' ? '⏳ در حال خواندن فایل ZIP...' : '⏳ Reading ZIP file...';
+      renderRelList();
+      try {
+        var zip = await JSZip.loadAsync(file);
+        var pend = [];
+        var foundFile = false;
+        var names = Object.keys(zip.files);
+        for (var i = 0; i < names.length; i++) {
+          var name = names[i];
+          var lowerName = name.toLowerCase();
+          if (lowerName.indexOf('pending_follow_requests') !== -1 && lowerName.endsWith('.json')) {
+            foundFile = true;
+            pend = pend.concat(extractUsernames(JSON.parse(await zip.files[name].async('string'))));
+          }
+        }
+        pend = Array.from(new Set(pend));
+        if (!foundFile) {
+          pendingStatusMsg = lang === 'fa'
+            ? '❌ فایل pending_follow_requests.json داخل این ZIP پیدا نشد. مطمئن شوید فرمت خروجی را روی JSON گذاشته‌اید.'
+            : '❌ pending_follow_requests.json not found in this ZIP. Make sure export format is JSON.';
+        } else if (!pend.length) {
+          pendingRequests = [];
+          try { localStorage.setItem('last_pending', '[]'); } catch(err) {}
+          pendingStatusMsg = lang === 'fa'
+            ? '✅ فایل بررسی شد؛ هیچ درخواست معلقی ندارید.'
+            : '✅ File checked; you have no pending follow requests.';
+        } else {
+          pendingRequests = pend;
+          try { localStorage.setItem('last_pending', JSON.stringify(pend)); } catch(err) {}
+          pendingStatusMsg = lang === 'fa'
+            ? ('✅ ' + pend.length + ' درخواست معلق پیدا و ذخیره شد.')
+            : ('✅ Found and saved ' + pend.length + ' pending requests.');
+        }
+      } catch (err) {
+        pendingStatusMsg = lang === 'fa' ? '❌ خطا در خواندن فایل ZIP.' : '❌ Error reading ZIP file.';
+      }
+      renderRelList();
+    }
+
     function loadDemoData() {
       var demoF1 = ['ali_rezaei', 'sara.art', 'mohammad_dev', 'nima_studio', 'parisa_99', 'mina_design', 'kian_music'];
       var demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
@@ -571,6 +639,12 @@
         try { prev = JSON.parse(localStorage.getItem('last_followers') || '[]'); } catch(e) {}
         if (prev.length) {
           newUnfollowers = prev.filter(function(u) { return cleanF1.indexOf(u) === -1; });
+        }
+        if (!cleanPending.length) {
+          try {
+            var existingPend = JSON.parse(localStorage.getItem('last_pending') || '[]');
+            if (Array.isArray(existingPend) && existingPend.length) cleanPending = existingPend;
+          } catch(e) {}
         }
         lastSync = new Date().toLocaleString('fa-IR', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
         try {
@@ -911,12 +985,63 @@
       renderRelList();
     }
 
+    function renderPendingZipBox() {
+      var box = document.getElementById('pendingZipArea');
+      if (currentRelTab !== 'pending') {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+
+      var guideHtml = lang === 'fa'
+        ? '<div class="pending-guide-box">' +
+            '<strong>📖 راهنمای دریافت فایل ZIP از اینستاگرام:</strong>' +
+            '<ol>' +
+              '<li>وارد تنظیمات اینستاگرام و بخش <b>Accounts Center</b> شوید.</li>' +
+              '<li>روی <b>Your information and permissions</b> بزنید.</li>' +
+              '<li>گزینه <b>Export your information</b> و سپس <b>Export to device</b> را انتخاب کنید.</li>' +
+              '<li>فقط تیک <b>Followers and following</b> را بگذارید.</li>' +
+              '<li>بازه را روی <b>All time</b> و فرمت را حتماً روی <b>JSON</b> بگذارید و دانلود کنید.</li>' +
+              '<li>فایل ZIP دانلودشده را همین بالا آپلود کنید تا لیست درخواست‌های معلق باز شود.</li>' +
+            '</ol>' +
+          '</div>'
+        : '<div class="pending-guide-box">' +
+            '<strong>📖 How to get your Instagram ZIP:</strong>' +
+            '<ol>' +
+              '<li>Go to Instagram Settings &gt; <b>Accounts Center</b>.</li>' +
+              '<li>Tap <b>Your information and permissions</b>.</li>' +
+              '<li>Select <b>Export your information</b> &gt; <b>Export to device</b>.</li>' +
+              '<li>Select only <b>Followers and following</b>.</li>' +
+              '<li>Set date range to <b>All time</b> and format to <b>JSON</b>, then download.</li>' +
+              '<li>Upload the downloaded ZIP file above to view your pending requests.</li>' +
+            '</ol>' +
+          '</div>';
+
+      box.innerHTML =
+        '<div class="pending-zip-box">' +
+          '<p class="pending-zip-title">' + (lang === 'fa' ? '📦 خواننده فایل ZIP درخواست‌های معلق' : '📦 Pending Requests ZIP Reader') + '</p>' +
+          '<p class="pending-zip-desc">' + (lang === 'fa'
+            ? 'اینستاگرام لیست درخواست‌های معلق را فقط داخل فایل خروجی ZIP قرار می‌دهد. فایل ZIP خود را همین‌جا آپلود کنید (بدون پاک شدن سایر اطلاعاتتان):'
+            : 'Instagram only includes pending follow requests in its ZIP export. Upload your ZIP file right here (your other data stays intact):') + '</p>' +
+          '<label class="btn btn-primary" style="margin-bottom:4px;">' +
+            '<span>' + (lang === 'fa' ? '📁 انتخاب و آپلود فایل ZIP اینستاگرام' : '📁 Select & Upload Instagram ZIP') + '</span>' +
+            '<input type="file" accept=".zip" onchange="handlePendingZipUpload(event)" hidden />' +
+          '</label>' +
+          (pendingStatusMsg ? '<div class="status-text" style="margin-top:8px;">' + pendingStatusMsg + '</div>' : '') +
+          guideHtml +
+        '</div>';
+    }
+
     function renderRelList() {
+      renderPendingZipBox();
       var q = document.getElementById('searchInput').value.toLowerCase();
       var list = getListByTab(currentRelTab).filter(function(u) { return u.toLowerCase().indexOf(q) !== -1; });
       var el = document.getElementById('relList');
       if (!list.length) {
-        el.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:0.85rem;padding:18px 0;">' + i18n[lang].empty + '</p>';
+        el.innerHTML = currentRelTab === 'pending'
+          ? ''
+          : '<p style="text-align:center;color:var(--muted);font-size:0.85rem;padding:18px 0;">' + i18n[lang].empty + '</p>';
         return;
       }
       var isPending = currentRelTab === 'pending';
