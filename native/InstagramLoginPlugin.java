@@ -323,29 +323,53 @@ public class InstagramLoginPlugin extends Plugin {
                 "  }" +
                 "  async function fetchPosts() {" +
                 "    var out = [];" +
+                "    var dbg = [];" +
                 "    try {" +
                 "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
                 "      var vars = encodeURIComponent(JSON.stringify({ id: '" + userId + "', first: 12 }));" +
                 "      var rg = await fetch('/graphql/query/?query_hash=69cba40317214236af40e7efa697781d&variables=' + vars, { method: 'GET', credentials: 'include', headers: headers });" +
+                "      dbg.push('GQL:' + rg.status);" +
                 "      if (rg.ok) {" +
                 "        var dg = await rg.json();" +
                 "        var edges = dg && dg.data && dg.data.user && dg.data.user.edge_owner_to_timeline_media && dg.data.user.edge_owner_to_timeline_media.edges;" +
+                "        dbg.push('GQL_len:' + (edges ? edges.length : 'null'));" +
                 "        pushEdges(edges, out);" +
                 "      }" +
                 "      if (!out.length) {" +
+                "        var r3 = await fetch('/api/v1/feed/user/' + '" + userId + "' + '/?count=12', { method: 'GET', credentials: 'include', headers: headers });" +
+                "        dbg.push('FEED_ID:' + r3.status);" +
+                "        if (r3.ok) {" +
+                "          var d3 = await r3.json();" +
+                "          dbg.push('FEED_len:' + (d3 && d3.items ? d3.items.length : 'null'));" +
+                "          if (d3 && d3.items && d3.items.length) {" +
+                "            d3.items.forEach(function(it) {" +
+                "              var cap = (it.caption && it.caption.text) ? String(it.caption.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
+                "              out.push({ code: it.code || '', likes: it.like_count || 0, comments: it.comment_count || 0, views: it.play_count || it.view_count || 0, isVideo: it.media_type === 2, caption: cap, takenAt: it.taken_at || 0 });" +
+                "            });" +
+                "          }" +
+                "        }" +
+                "      }" +
+                "      if (!out.length) {" +
                 "        var rf = await fetch('/api/v1/accounts/edit/web_form_data/', { method: 'GET', credentials: 'include', headers: headers });" +
+                "        dbg.push('FORM:' + rf.status);" +
                 "        var uname = '';" +
                 "        if (rf.ok) { var df = await rf.json(); uname = (df && df.form_data && df.form_data.username) || ''; }" +
+                "        dbg.push('U:' + (uname || 'empty'));" +
                 "        if (uname) {" +
                 "          var r2 = await fetch('/api/v1/users/web_profile_info/?username=' + encodeURIComponent(uname), { method: 'GET', credentials: 'include', headers: headers });" +
+                "          dbg.push('PROF:' + r2.status);" +
                 "          if (r2.ok) {" +
                 "            var d2 = await r2.json();" +
                 "            var edges2 = d2 && d2.data && d2.data.user && d2.data.user.edge_owner_to_timeline_media && d2.data.user.edge_owner_to_timeline_media.edges;" +
+                "            dbg.push('PROF_len:' + (edges2 ? edges2.length : 'null'));" +
                 "            pushEdges(edges2, out);" +
                 "          }" +
                 "        }" +
                 "      }" +
-                "    } catch(e) {}" +
+                "    } catch(e) { dbg.push('ERR:' + (e && e.message ? e.message : String(e))); }" +
+                "    if (!out.length) {" +
+                "      out.push({ code: '', likes: 0, comments: 0, views: 0, isVideo: false, caption: 'DEBUG => ' + dbg.join(' | '), takenAt: 0 });" +
+                "    }" +
                 "    return out;" +
                 "  }" +
                 "  report('در حال اتصال در پس‌زمینه...');" +
