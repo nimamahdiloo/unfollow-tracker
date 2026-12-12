@@ -20,8 +20,6 @@
       --card-border-soft: rgba(163, 230, 53, 0.12);
       --neon: #a3e635;
       --neon-bright: #bef264;
-      --neon-dim: #4d7c0f;
-      --neon-glow: 0 0 18px rgba(163, 230, 53, 0.28);
       --danger: #fb7185;
       --warning: #facc15;
       --text: #f0fdf4;
@@ -45,6 +43,49 @@
     }
     .container { max-width: 480px; margin: 0 auto; padding: 40px 14px 18px; }
 
+    /* Splash Screen */
+    .splash-screen {
+      position: fixed; inset: 0; z-index: 999;
+      background: #020403;
+      background-image: radial-gradient(circle at center, rgba(163, 230, 53, 0.18), transparent 55%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .splash-screen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo {
+      width: 74px; height: 74px; border-radius: 20px;
+      background: rgba(163, 230, 53, 0.12);
+      border: 1.5px solid var(--neon);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; box-shadow: 0 0 32px rgba(163, 230, 53, 0.35);
+      margin-bottom: 16px;
+    }
+    .splash-title { font-size: 1.3rem; font-weight: 800; color: var(--text); margin: 0 0 4px; }
+    .splash-sub { font-size: 0.76rem; color: var(--neon); letter-spacing: 1px; }
+
+    /* PIN Lock Screen */
+    .pin-screen {
+      position: fixed; inset: 0; z-index: 950;
+      background: rgba(2, 4, 3, 0.98);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .pin-dots { display: flex; gap: 14px; margin: 20px 0 26px; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1.5px solid var(--neon); background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled { background: var(--neon); box-shadow: 0 0 12px var(--neon); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; direction: ltr; }
+    .pin-key {
+      height: 58px; border-radius: 14px; background: var(--card);
+      border: 1px solid var(--card-border); color: var(--text);
+      font-size: 1.25rem; font-weight: 700; cursor: pointer;
+    }
+    .pin-key:active { background: rgba(163, 230, 53, 0.2); border-color: var(--neon); }
+    .pin-err { color: var(--danger); font-size: 0.78rem; min-height: 20px; margin-bottom: 8px; }
+
     /* Top Bar */
     .top-bar {
       display: flex; justify-content: space-between; align-items: center;
@@ -58,21 +99,17 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 1.15rem; box-shadow: 0 0 16px rgba(163, 230, 53, 0.22);
     }
-    .top-bar h1 {
-      margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.2px;
-      color: var(--text);
-    }
+    .top-bar h1 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text); }
     .brand-sub { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 1px; }
-    .top-actions { display: flex; align-items: center; gap: 7px; }
-    .lang-btn, .refresh-btn {
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
       background: var(--card); color: var(--neon);
       border: 1px solid var(--card-border);
-      padding: 7px 11px; border-radius: 10px; font-size: 0.76rem; cursor: pointer;
-      font-weight: 700; display: flex; align-items: center; gap: 5px;
-      transition: all 0.15s ease;
+      padding: 7px 10px; border-radius: 10px; font-size: 0.76rem; cursor: pointer;
+      font-weight: 700; display: flex; align-items: center; gap: 4px;
     }
-    .refresh-btn:active, .lang-btn:active { transform: scale(0.95); }
-    .refresh-btn.spinning { opacity: 0.55; pointer-events: none; }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.spinning { opacity: 0.55; pointer-events: none; }
 
     /* Sync Banner */
     .sync-banner {
@@ -81,7 +118,6 @@
       color: var(--neon-bright);
       padding: 10px 13px; border-radius: 12px; font-size: 0.78rem;
       margin-bottom: 12px; display: flex; align-items: center; gap: 9px;
-      box-shadow: 0 0 14px rgba(163, 230, 53, 0.12);
     }
     .sync-dot {
       width: 8px; height: 8px; border-radius: 50%;
@@ -98,14 +134,17 @@
       border-radius: 16px; padding: 16px; margin-bottom: 12px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(163, 230, 53, 0.08);
     }
-    .card-title {
-      font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; display: block;
-      color: var(--text); letter-spacing: 0.1px;
-    }
+    .card-title { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; display: block; color: var(--text); }
     .card-sub { font-size: 0.74rem; color: var(--muted); margin: 0; line-height: 1.65; }
     .last-sync {
       text-align: center; font-size: 0.72rem; color: var(--muted);
-      margin: -4px 0 12px; font-family: ui-monospace, 'Vazirmatn', monospace;
+      margin: -4px 0 12px;
+    }
+    .active-account-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(163, 230, 53, 0.1); border: 1px solid rgba(163, 230, 53, 0.3);
+      color: var(--neon-bright); padding: 3px 10px; border-radius: 999px;
+      font-size: 0.72rem; margin-bottom: 10px; cursor: pointer;
     }
 
     /* Onboarding */
@@ -123,7 +162,7 @@
       width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
       font-size: 0.88rem; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      margin-bottom: 9px; transition: transform 0.14s ease, box-shadow 0.14s ease;
+      margin-bottom: 9px; transition: transform 0.14s ease;
     }
     .btn:active { transform: scale(0.98); }
     .btn-login {
@@ -138,6 +177,10 @@
       background: var(--card-elevated); color: var(--text);
       border: 1px solid var(--card-border-soft);
     }
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.12); color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
     .btn-outline {
       background: transparent; border: 1px dashed rgba(163, 230, 53, 0.35);
       color: var(--neon); padding: 10px; font-size: 0.8rem;
@@ -149,13 +192,9 @@
     .stat-box {
       background: var(--card); border: 1px solid var(--card-border);
       padding: 13px 8px; border-radius: 14px; text-align: center;
-      box-shadow: inset 0 1px 0 rgba(163, 230, 53, 0.07);
     }
     .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 5px; }
-    .stat-box strong {
-      font-size: 1.25rem; font-weight: 800; color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
+    .stat-box strong { font-size: 1.25rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
     .accent-text { color: var(--neon) !important; text-shadow: 0 0 14px rgba(163, 230, 53, 0.35); }
     .success-text { color: var(--neon-bright) !important; text-shadow: 0 0 12px rgba(190, 242, 100, 0.3); }
     .highlight { color: var(--danger) !important; text-shadow: 0 0 12px rgba(251, 113, 133, 0.3); }
@@ -166,15 +205,12 @@
     .ring-wrap svg { transform: rotate(-90deg); width: 78px; height: 78px; filter: drop-shadow(0 0 8px rgba(163, 230, 53, 0.38)); }
     .ring-bg { fill: none; stroke: rgba(163, 230, 53, 0.12); stroke-width: 6.5; }
     .ring-fg { fill: none; stroke: var(--neon); stroke-width: 6.5; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
-    .ring-val {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 1.22rem; font-weight: 800; color: var(--neon-bright);
-    }
+    .ring-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.22rem; font-weight: 800; color: var(--neon-bright); }
 
     /* Neon Bar Chart */
     .chart-bars {
       display: flex; align-items: flex-end; justify-content: space-between;
-      height: 112px; gap: 8px; margin-top: 16px; padding: 8px 6px 4px;
+      height: 118px; gap: 8px; margin-top: 14px; padding: 10px 6px 4px;
       border-bottom: 1px solid rgba(163, 230, 53, 0.14);
       background: repeating-linear-gradient(
         to top,
@@ -185,17 +221,25 @@
       );
       border-radius: 10px 10px 0 0;
     }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .bar-val { font-size: 0.62rem; color: var(--neon-bright); font-variant-numeric: tabular-nums; }
     .bar-fill {
       width: 100%; max-width: 24px; border-radius: 5px 5px 2px 2px;
       background: var(--bar-grad); opacity: 0.78; transition: height 0.5s ease;
       border-top: 2px solid var(--neon-bright);
     }
-    .bar-col.today .bar-fill {
-      opacity: 1;
-      box-shadow: 0 0 16px rgba(163, 230, 53, 0.45);
+    .bar-col.today .bar-fill { opacity: 1; box-shadow: 0 0 16px rgba(163, 230, 53, 0.45); }
+    .bar-label { font-size: 0.64rem; color: var(--muted); }
+
+    /* Safe Unfollow Tracker Bar */
+    .safe-bar {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 13px; padding: 11px 13px; margin-bottom: 10px;
     }
-    .bar-label { font-size: 0.66rem; color: var(--muted); }
+    .safe-bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; margin-bottom: 7px; }
+    .safe-bar-track { height: 7px; border-radius: 999px; background: rgba(163, 230, 53, 0.12); overflow: hidden; }
+    .safe-bar-fill { height: 100%; background: var(--neon-grad); border-radius: 999px; transition: width 0.3s ease; }
+    .safe-bar-fill.warn { background: var(--danger); }
 
     /* Tabs & Search */
     .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
@@ -215,7 +259,7 @@
       margin-bottom: 10px; outline: none; font-size: 0.84rem;
     }
     .search-input::placeholder { color: var(--muted); }
-    .search-input:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(163, 230, 53, 0.18); }
+    .search-input:focus { border-color: var(--neon); }
 
     /* User List */
     .user-item {
@@ -223,6 +267,7 @@
       background: var(--card); border: 1px solid var(--card-border-soft);
       padding: 10px 12px; border-radius: 13px; margin-bottom: 8px;
     }
+    .user-item.checked { opacity: 0.58; border-color: rgba(163, 230, 53, 0.35); }
     .user-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar {
       width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
@@ -235,9 +280,10 @@
     .username {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.86rem; direction: ltr; text-align: left; color: var(--text);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 168px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 162px;
     }
     .badge { font-size: 0.68rem; color: var(--muted); }
+    .badge.ok { color: var(--neon); }
     .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .mini-btn {
       background: var(--card-elevated); color: var(--text);
@@ -279,8 +325,7 @@
     .post-body { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 10px; }
     .post-thumb {
       width: 68px; height: 68px; border-radius: 10px; object-fit: cover;
-      flex-shrink: 0; border: 1px solid var(--card-border);
-      background: #0b140d;
+      flex-shrink: 0; border: 1px solid var(--card-border); background: #0b140d;
     }
     .post-main { flex: 1; min-width: 0; }
     .post-cap { font-size: 0.8rem; color: var(--text); margin: 0 0 8px; line-height: 1.55; }
@@ -302,14 +347,14 @@
       border: 1px solid rgba(163, 230, 53, 0.38); margin-bottom: 8px;
     }
 
-    /* Post Detail Modal */
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
       backdrop-filter: blur(6px); z-index: 300;
       display: flex; align-items: flex-end; justify-content: center; padding: 12px;
     }
     .modal-sheet {
-      width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
+      width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto;
       background: #060b07; border: 1px solid rgba(163, 230, 53, 0.35);
       border-radius: 20px; padding: 18px;
       box-shadow: 0 0 40px rgba(163, 230, 53, 0.14);
@@ -326,6 +371,16 @@
       font-size: 0.78rem; line-height: 1.7; color: #dcfce7;
     }
     .analysis-item b { color: var(--neon); }
+    .story-preview {
+      width: 100%; max-width: 260px; display: block; margin: 0 auto 14px;
+      border-radius: 16px; border: 1px solid var(--card-border);
+    }
+    .acc-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--card-border-soft);
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .acc-row.current { border-color: var(--neon); background: rgba(163, 230, 53, 0.08); }
 
     /* Bottom Nav */
     .bottom-nav {
@@ -344,7 +399,6 @@
     .nav-item.active {
       color: var(--neon-bright); background: rgba(163, 230, 53, 0.12);
       border: 1px solid rgba(163, 230, 53, 0.3);
-      box-shadow: 0 0 12px rgba(163, 230, 53, 0.16);
     }
 
     .hidden { display: none !important; }
@@ -355,6 +409,37 @@
   </style>
 </head>
 <body>
+  <!-- Splash Screen -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-logo">⚡</div>
+    <h2 class="splash-title">آنفالو یاب هوشمند</h2>
+    <span class="splash-sub">UNFOLLOW TRACKER</span>
+  </div>
+
+  <!-- PIN Lock Screen -->
+  <div id="pinLockScreen" class="pin-screen hidden">
+    <div class="splash-logo" style="width:58px;height:58px;font-size:1.6rem;">🔒</div>
+    <h3 id="pinTitle" style="margin:0;color:var(--neon-bright);">رمز ۴ رقمی را وارد کنید</h3>
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div id="pinErr" class="pin-err"></div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key" onclick="pinCancel()">✕</button>
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+      <button class="pin-key" onclick="pinBack()">⌫</button>
+    </div>
+  </div>
+
   <div class="container">
     <div class="top-bar">
       <div class="brand">
@@ -365,8 +450,9 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="refresh-btn hidden" onclick="refreshData()" id="refreshBtn" title="بروزرسانی">🔄</button>
-        <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+        <button class="icon-btn hidden" onclick="refreshData()" id="refreshBtn" title="بروزرسانی">🔄</button>
+        <button class="icon-btn" onclick="openSettingsModal()" id="settingsBtn" title="تنظیمات و اکانت‌ها">⚙️</button>
+        <button class="icon-btn" onclick="toggleLang()" id="langBtn">EN</button>
       </div>
     </div>
 
@@ -394,6 +480,9 @@
     </div>
 
     <div id="mainApp" class="hidden">
+      <div style="text-align:center;">
+        <span id="activeAccPill" class="active-account-pill" onclick="openSettingsModal()">👤 @account ▾</span>
+      </div>
       <div id="lastSyncText" class="last-sync"></div>
 
       <div id="sec-dashboard">
@@ -417,10 +506,17 @@
           </div>
         </div>
 
+        <button class="btn btn-primary" onclick="openStoryCardModal()" data-i18n="storyBtn">📸 ساخت کارت گزارش برای استوری</button>
+
         <div class="card">
-          <strong class="card-title" data-i18n="growthTitle">📈 روند فعالیت ۷ روز اخیر</strong>
-          <p class="card-sub" data-i18n="growthDesc">نمایش الگوی تغییرات فالوورها</p>
+          <strong class="card-title" data-i18n="growthTitle">📈 نمودار واقعی روند فالوورها</strong>
+          <p class="card-sub" id="growthSubText" data-i18n="growthDesc">بر اساس تاریخچه اسکن‌های ذخیره‌شده شما</p>
           <div class="chart-bars" id="growthChart"></div>
+        </div>
+
+        <div class="card">
+          <strong class="card-title" data-i18n="newFollowersTitle">🎉 فالوورهای جدید (نسبت به اسکن قبل)</strong>
+          <div id="dashNewFollowers" style="margin-top: 12px;"></div>
         </div>
 
         <div class="card">
@@ -437,6 +533,7 @@
           <button class="tab-btn" onclick="setRelTab('mutuals', this)" data-i18n="tabMutuals">متقابل</button>
           <button class="tab-btn" onclick="setRelTab('whitelist', this)" data-i18n="tabWhitelist">لیست سفید</button>
         </div>
+        <div id="safeUnfollowArea" class="hidden"></div>
         <input type="text" id="searchInput" class="search-input" placeholder="جستجوی نام کاربری..." oninput="renderRelList()" />
         <button class="btn btn-outline" onclick="exportCSV()" data-i18n="exportCsv">⬇ دانلود خروجی CSV</button>
         <div id="pendingZipArea" class="hidden"></div>
@@ -472,6 +569,30 @@
     </div>
   </div>
 
+  <!-- Settings, Multi-Account & PIN Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="settingsModalTitle">⚙️ اکانت‌ها و امنیت</h3>
+        <button class="close-btn" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <div id="settingsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Story Card Modal -->
+  <div id="storyModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeStoryModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="storyModalTitle">📸 کارت گزارش استوری</h3>
+        <button class="close-btn" onclick="closeStoryModal()">✕</button>
+      </div>
+      <img id="storyPreviewImg" class="story-preview" alt="Story Card" />
+      <canvas id="storyCanvas" width="1080" height="1920" class="hidden"></canvas>
+      <button class="btn btn-login" onclick="downloadStoryCard()" id="downloadStoryBtn">⬇ ذخیره تصویر کارت</button>
+    </div>
+  </div>
+
   <!-- Post Detail Modal (for Business/Creator accounts) -->
   <div id="postDetailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePostDetail()">
     <div class="modal-sheet">
@@ -497,6 +618,7 @@
     };
 
     var lang = 'fa';
+    var activeAccount = '';
     var followers = [];
     var following = [];
     var posts = [];
@@ -504,11 +626,18 @@
     var pendingStatusMsg = '';
     var isProfessional = false;
     var newUnfollowers = [];
+    var newFollowers = [];
+    var scanHistory = [];
     var lastSync = '';
     var whitelist = [];
-    try { whitelist = JSON.parse(localStorage.getItem('whitelist') || '[]'); } catch(e) {}
+    var checkedUnfollows = [];
+    var safeClicks = [];
     var currentRelTab = 'notBack';
     var isSyncing = false;
+
+    // PIN state
+    var pinMode = 'unlock'; // 'unlock' | 'set'
+    var pinBuffer = '';
 
     var i18n = {
       fa: {
@@ -521,7 +650,9 @@
         demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
         followers: 'فالوورها', following: 'فالوینگ‌ها', notBack: 'فالوت نکردند',
         healthTitle: 'نمره سلامت پیج', healthDesc: 'بر اساس نسبت فالوور به فالوینگ و پایداری',
-        growthTitle: '📈 روند فعالیت ۷ روز اخیر', growthDesc: 'نمایش الگوی تغییرات فالوورها',
+        storyBtn: '📸 ساخت کارت گزارش برای استوری',
+        growthTitle: '📈 نمودار واقعی روند فالوورها', growthDesc: 'بر اساس تاریخچه اسکن‌های ذخیره‌شده شما',
+        newFollowersTitle: '🎉 فالوورهای جدید (نسبت به اسکن قبل)',
         newUnfollowersTitle: '🚨 آنفالورهای جدید (نسبت به اسکن قبل)',
         tabNotBack: 'فالوت نکردند', tabPending: 'درخواست‌های معلق', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
         exportCsv: '⬇ دانلود خروجی CSV',
@@ -534,8 +665,7 @@
         noPosts: 'هنوز پستی دریافت نشده. یک بار دکمه رفرش (🔄) بالای صفحه را بزنید.',
         pendingBadge: 'در انتظار تایید',
         proBadgeText: '💼 پیج حرفه‌ای (تحلیل جزئیات فعال است)',
-        lastSyncPrefix: 'آخرین بروزرسانی: ',
-        days: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
+        lastSyncPrefix: 'آخرین بروزرسانی: '
       },
       en: {
         appTitle: 'UnfollowTracker', appSub: 'Safe Instagram Analytics', langBtn: 'FA',
@@ -547,7 +677,9 @@
         demoBtn: '▶ Try Demo Data',
         followers: 'Followers', following: 'Following', notBack: 'Not Back',
         healthTitle: 'Page Health Score', healthDesc: 'Based on follower ratio & stability',
-        growthTitle: '📈 7-Day Activity Trend', growthDesc: 'Follower activity overview',
+        storyBtn: '📸 Create Story Report Card',
+        growthTitle: '📈 Real Follower Growth Trend', growthDesc: 'Based on your saved scan history',
+        newFollowersTitle: '🎉 New Followers (Since last scan)',
         newUnfollowersTitle: '🚨 New Unfollowers (Since last scan)',
         tabNotBack: 'Not Back', tabPending: 'Pending Requests', tabFans: 'Fans', tabMutuals: 'Mutuals', tabWhitelist: 'Whitelist',
         exportCsv: '⬇ Export CSV',
@@ -560,10 +692,307 @@
         noPosts: 'No posts loaded yet. Tap the refresh (🔄) button at the top.',
         pendingBadge: 'Pending approval',
         proBadgeText: '💼 Professional Account (Deep Details Active)',
-        lastSyncPrefix: 'Last sync: ',
-        days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        lastSyncPrefix: 'Last sync: '
       }
     };
+
+    // --- Storage Helpers (Multi-Account) ---
+    function getAccountsMap() {
+      try { return JSON.parse(localStorage.getItem('ut_accounts') || '{}'); } catch(e) { return {}; }
+    }
+    function saveAccountsMap(map) {
+      try { localStorage.setItem('ut_accounts', JSON.stringify(map)); } catch(e) {}
+    }
+
+    // --- PIN Lock ---
+    function getSavedPin() {
+      try { return localStorage.getItem('ut_pin') || ''; } catch(e) { return ''; }
+    }
+    function showPinScreen(mode) {
+      pinMode = mode;
+      pinBuffer = '';
+      document.getElementById('pinErr').innerText = '';
+      document.getElementById('pinTitle').innerText = mode === 'set'
+        ? (lang === 'fa' ? 'رمز ۴ رقمی جدید را انتخاب کنید' : 'Choose a 4-digit PIN')
+        : (lang === 'fa' ? 'رمز ۴ رقمی برنامه را وارد کنید' : 'Enter your 4-digit PIN');
+      updatePinDots();
+      document.getElementById('pinLockScreen').classList.remove('hidden');
+    }
+    function updatePinDots() {
+      var dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach(function(d, i) { d.classList.toggle('filled', i < pinBuffer.length); });
+    }
+    function pinPress(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(function() {
+          if (pinMode === 'set') {
+            try { localStorage.setItem('ut_pin', pinBuffer); } catch(e) {}
+            document.getElementById('pinLockScreen').classList.add('hidden');
+            openSettingsModal();
+          } else {
+            if (pinBuffer === getSavedPin()) {
+              document.getElementById('pinLockScreen').classList.add('hidden');
+            } else {
+              document.getElementById('pinErr').innerText = lang === 'fa' ? 'رمز اشتباه است!' : 'Incorrect PIN!';
+              pinBuffer = '';
+              updatePinDots();
+            }
+          }
+        }, 120);
+      }
+    }
+    function pinBack() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+    function pinCancel() {
+      if (pinMode === 'set') {
+        document.getElementById('pinLockScreen').classList.add('hidden');
+      } else {
+        pinBuffer = '';
+        updatePinDots();
+      }
+    }
+    function disablePin() {
+      try { localStorage.removeItem('ut_pin'); } catch(e) {}
+      openSettingsModal();
+    }
+
+    // --- Settings / Multi-Account / Logout ---
+    function openSettingsModal() {
+      var map = getAccountsMap();
+      var accNames = Object.keys(map);
+      var hasPin = !!getSavedPin();
+
+      var accHtml = '';
+      if (accNames.length) {
+        accHtml = accNames.map(function(name) {
+          var isCurr = name === activeAccount;
+          return '<div class="acc-row' + (isCurr ? ' current' : '') + '">' +
+            '<div><span class="username" style="max-width:190px;display:block;">@' + name + '</span>' +
+            '<span class="badge">' + (map[name].followers ? map[name].followers.length : 0) + ' ' + i18n[lang].followers + '</span></div>' +
+            '<div class="actions">' +
+              (isCurr ? '<span class="badge ok">✓ فعال</span>' : '<button class="mini-btn mini-btn-accent" onclick="switchAccount(\'' + name + '\')">انتخاب</button>') +
+              '<button class="mini-btn" onclick="deleteAccount(\'' + name + '\')">🗑️</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      } else {
+        accHtml = '<p class="card-sub" style="text-align:center;margin-bottom:10px;">' + (lang === 'fa' ? 'هنوز اکانتی ذخیره نشده است.' : 'No saved accounts yet.') + '</p>';
+      }
+
+      document.getElementById('settingsModalTitle').innerText = lang === 'fa' ? '⚙️ اکانت‌ها و امنیت' : '⚙️ Accounts & Security';
+      document.getElementById('settingsModalBody').innerHTML =
+        '<strong class="card-title" style="margin-bottom:8px;">👥 ' + (lang === 'fa' ? 'مدیریت اکانت‌ها' : 'Manage Accounts') + '</strong>' +
+        accHtml +
+        '<button class="btn btn-primary" onclick="addNewAccount()">➕ ' + (lang === 'fa' ? 'افزودن اکانت جدید اینستاگرام' : 'Add Another Instagram Account') + '</button>' +
+        '<hr style="border:none;border-top:1px solid var(--card-border-soft);margin:14px 0;">' +
+        '<strong class="card-title" style="margin-bottom:8px;">🔒 ' + (lang === 'fa' ? 'قفل برنامه (رمز ۴ رقمی)' : 'App PIN Lock') + '</strong>' +
+        (hasPin
+          ? '<button class="btn btn-secondary" onclick="showPinScreen(\'set\')">🔑 ' + (lang === 'fa' ? 'تغییر رمز ۴ رقمی' : 'Change 4-digit PIN') + '</button>' +
+            '<button class="btn btn-danger" onclick="disablePin()">🔓 ' + (lang === 'fa' ? 'غیرفعال کردن قفل برنامه' : 'Disable PIN Lock') + '</button>'
+          : '<button class="btn btn-secondary" onclick="closeSettingsModal();showPinScreen(\'set\')">🔒 ' + (lang === 'fa' ? 'فعال‌سازی قفل ۴ رقمی' : 'Enable 4-digit PIN Lock') + '</button>') +
+        '<hr style="border:none;border-top:1px solid var(--card-border-soft);margin:14px 0;">' +
+        '<button class="btn btn-danger" onclick="logoutCurrent()">🚪 ' + (lang === 'fa' ? 'خروج کامل از اینستاگرام (Logout)' : 'Log Out of Instagram') + '</button>';
+
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+    function switchAccount(name) {
+      var map = getAccountsMap();
+      if (!map[name]) return;
+      var d = map[name];
+      activeAccount = name;
+      try { localStorage.setItem('ut_active_account', name); } catch(e) {}
+      newUnfollowers = d.newUnfollowers || [];
+      newFollowers = d.newFollowers || [];
+      scanHistory = d.history || [];
+      lastSync = d.lastSync || '';
+      whitelist = d.whitelist || [];
+      checkedUnfollows = d.checkedUnfollows || [];
+      processData(d.followers || [], d.following || [], d.posts || [], d.pending || [], !!d.isProfessional, name, false);
+      closeSettingsModal();
+    }
+    function deleteAccount(name) {
+      var map = getAccountsMap();
+      delete map[name];
+      saveAccountsMap(map);
+      if (activeAccount === name) {
+        var remaining = Object.keys(map);
+        if (remaining.length) {
+          switchAccount(remaining[0]);
+        } else {
+          activeAccount = '';
+          try { localStorage.removeItem('ut_active_account'); } catch(e) {}
+          closeSettingsModal();
+          resetApp();
+        }
+      } else {
+        openSettingsModal();
+      }
+    }
+    async function addNewAccount() {
+      closeSettingsModal();
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InstagramLogin && window.Capacitor.Plugins.InstagramLogin.logout) {
+        try { await window.Capacitor.Plugins.InstagramLogin.logout(); } catch(e) {}
+      }
+      resetApp();
+      startInstagramLogin();
+    }
+    async function logoutCurrent() {
+      closeSettingsModal();
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InstagramLogin && window.Capacitor.Plugins.InstagramLogin.logout) {
+        try { await window.Capacitor.Plugins.InstagramLogin.logout(); } catch(e) {}
+      }
+      resetApp();
+    }
+
+    // --- Safe Unfollow Tracker ---
+    function loadSafeClicks() {
+      try {
+        var arr = JSON.parse(localStorage.getItem('ut_safe_clicks') || '[]');
+        var cutoff = Date.now() - 3600000;
+        safeClicks = arr.filter(function(ts) { return ts > cutoff; });
+        localStorage.setItem('ut_safe_clicks', JSON.stringify(safeClicks));
+      } catch(e) { safeClicks = []; }
+    }
+    function trackUnfollowClick(u) {
+      loadSafeClicks();
+      safeClicks.push(Date.now());
+      try { localStorage.setItem('ut_safe_clicks', JSON.stringify(safeClicks)); } catch(e) {}
+      if (checkedUnfollows.indexOf(u) === -1) {
+        checkedUnfollows.push(u);
+        saveCurrentAccountField('checkedUnfollows', checkedUnfollows);
+      }
+      renderRelList();
+    }
+    function clearCheckedUnfollows() {
+      checkedUnfollows = [];
+      saveCurrentAccountField('checkedUnfollows', checkedUnfollows);
+      renderRelList();
+    }
+    function saveCurrentAccountField(key, val) {
+      if (!activeAccount || activeAccount === 'demo') return;
+      var map = getAccountsMap();
+      if (map[activeAccount]) {
+        map[activeAccount][key] = val;
+        saveAccountsMap(map);
+      }
+    }
+
+    // --- Shareable Story Card ---
+    function openStoryCardModal() {
+      var canvas = document.getElementById('storyCanvas');
+      var ctx = canvas.getContext('2d');
+      var w = 1080, h = 1920;
+
+      // Background
+      ctx.fillStyle = '#020403';
+      ctx.fillRect(0, 0, w, h);
+
+      var g1 = ctx.createRadialGradient(880, 220, 40, 880, 220, 620);
+      g1.addColorStop(0, 'rgba(163, 230, 53, 0.28)');
+      g1.addColorStop(1, 'rgba(2, 4, 3, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      // Outer Frame
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(70, 120, w - 140, h - 240);
+
+      // Header
+      ctx.fillStyle = '#a3e635';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚡ UNFOLLOW TRACKER', w / 2, 260);
+
+      ctx.fillStyle = '#f0fdf4';
+      ctx.font = 'bold 54px sans-serif';
+      ctx.fillText('@' + (activeAccount || 'instagram'), w / 2, 360);
+
+      // Health Score Circle
+      var score = parseInt(document.getElementById('healthScore').innerText, 10) || 80;
+      ctx.beginPath();
+      ctx.arc(w / 2, 680, 185, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.16)';
+      ctx.lineWidth = 26;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(w / 2, 680, 185, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * score / 100));
+      ctx.strokeStyle = '#a3e635';
+      ctx.lineWidth = 26;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.fillStyle = '#bef264';
+      ctx.font = 'bold 130px sans-serif';
+      ctx.fillText(String(score), w / 2, 715);
+
+      ctx.fillStyle = '#7c9482';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('PAGE HEALTH SCORE', w / 2, 935);
+
+      // Stats Boxes
+      var notBackCount = getListByTab('notBack').length;
+      var totalEng = 0;
+      posts.forEach(function(p) { totalEng += (p.likes || 0) + (p.comments || 0); });
+      var erStr = (posts.length && followers.length)
+        ? (((totalEng / posts.length) / followers.length) * 100).toFixed(1) + '%'
+        : '--';
+
+      var stats = [
+        { label: 'FOLLOWERS', val: followers.length.toLocaleString(), color: '#a3e635' },
+        { label: 'FOLLOWING', val: following.length.toLocaleString(), color: '#f0fdf4' },
+        { label: 'NOT BACK', val: notBackCount.toLocaleString(), color: '#fb7185' },
+        { label: 'ENGAGEMENT', val: erStr, color: '#bef264' }
+      ];
+
+      stats.forEach(function(st, i) {
+        var col = i % 2;
+        var row = Math.floor(i / 2);
+        var bx = 130 + col * 430;
+        var by = 1040 + row * 240;
+        ctx.fillStyle = '#070d08';
+        ctx.fillRect(bx, by, 390, 200);
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.3)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx, by, 390, 200);
+
+        ctx.fillStyle = '#7c9482';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText(st.label, bx + 195, by + 72);
+
+        ctx.fillStyle = st.color;
+        ctx.font = 'bold 64px sans-serif';
+        ctx.fillText(st.val, bx + 195, by + 150);
+      });
+
+      // Footer
+      ctx.fillStyle = '#7c9482';
+      ctx.font = '28px sans-serif';
+      ctx.fillText(lastSync || 'Instagram Analytics Report', w / 2, 1680);
+
+      var dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('storyPreviewImg').src = dataUrl;
+      document.getElementById('storyModal').classList.remove('hidden');
+    }
+    function closeStoryModal() {
+      document.getElementById('storyModal').classList.add('hidden');
+    }
+    function downloadStoryCard() {
+      var canvas = document.getElementById('storyCanvas');
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'instagram-report-' + (activeAccount || 'card') + '.png';
+      a.click();
+    }
 
     function toggleLang() {
       lang = lang === 'fa' ? 'en' : 'fa';
@@ -637,7 +1066,7 @@
           document.getElementById('statusMsg').innerText = lang === 'fa' ? 'فایل JSON معتبر پیدا نشد.' : 'No valid JSON found.';
           return;
         }
-        processData(f1, f2, [], pend, false, true);
+        processData(f1, f2, [], pend, false, activeAccount || 'zip_account', true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'خطا در خواندن فایل ZIP.' : 'Error reading ZIP file.';
       }
@@ -670,16 +1099,14 @@
         if (!foundFile) {
           pendingStatusMsg = lang === 'fa'
             ? '❌ فایل pending_follow_requests.json داخل این ZIP پیدا نشد. مطمئن شوید فرمت خروجی را روی JSON گذاشته‌اید.'
-            : '❌ pending_follow_requests.json not found in this ZIP. Make sure export format is JSON.';
+            : '❌ pending_follow_requests.json not found in this ZIP.';
         } else if (!pend.length) {
           pendingRequests = [];
-          try { localStorage.setItem('last_pending', '[]'); } catch(err) {}
-          pendingStatusMsg = lang === 'fa'
-            ? '✅ فایل بررسی شد؛ هیچ درخواست معلقی ندارید.'
-            : '✅ File checked; you have no pending follow requests.';
+          saveCurrentAccountField('pending', []);
+          pendingStatusMsg = lang === 'fa' ? '✅ فایل بررسی شد؛ هیچ درخواست معلقی ندارید.' : '✅ No pending requests found.';
         } else {
           pendingRequests = pend;
-          try { localStorage.setItem('last_pending', JSON.stringify(pend)); } catch(err) {}
+          saveCurrentAccountField('pending', pend);
           pendingStatusMsg = lang === 'fa'
             ? ('✅ ' + pend.length + ' درخواست معلق پیدا و ذخیره شد.')
             : ('✅ Found and saved ' + pend.length + ' pending requests.');
@@ -699,46 +1126,83 @@
         { code: 'demo2', likes: 185, comments: 12, views: 0, shares: 19, saves: 40, isVideo: false, caption: 'معرفی ابزارهای کاربردی این هفته برای تولید محتوا', takenAt: Math.floor(Date.now()/1000) - 259200, thumb: '' },
         { code: 'demo3', likes: 95, comments: 5, views: 1100, shares: 4, saves: 9, isVideo: true, caption: 'تست نورپردازی جدید استودیو', takenAt: Math.floor(Date.now()/1000) - 518400, thumb: '' }
       ];
-      processData(demoF1, demoF2, demoPosts, demoPending, true, false);
       newUnfollowers = ['old_friend_1', 'ex_colleague'];
-      renderAll();
+      newFollowers = ['sara.art', 'kian_music'];
+      scanHistory = [
+        { label: 'ش', followers: 5 }, { label: 'ی', followers: 6 },
+        { label: 'د', followers: 6 }, { label: 'س', followers: 7 }
+      ];
+      processData(demoF1, demoF2, demoPosts, demoPending, true, 'demo', false);
     }
 
-    function processData(newF1, newF2, newPosts, newPending, isPro, saveToStorage) {
+    function processData(newF1, newF2, newPosts, newPending, isPro, uname, saveToStorage) {
       var cleanF1 = Array.from(new Set((newF1 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanF2 = Array.from(new Set((newF2 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanPending = Array.from(new Set((newPending || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanPosts = Array.isArray(newPosts) ? newPosts : [];
+      var accKey = (uname || activeAccount || 'my_account').trim().toLowerCase();
 
       if (saveToStorage) {
-        var prev = [];
-        try { prev = JSON.parse(localStorage.getItem('last_followers') || '[]'); } catch(e) {}
-        if (prev.length) {
-          newUnfollowers = prev.filter(function(u) { return cleanF1.indexOf(u) === -1; });
+        var map = getAccountsMap();
+        var prevAcc = map[accKey] || {};
+        var prevF1 = Array.isArray(prevAcc.followers) ? prevAcc.followers : [];
+
+        if (prevF1.length) {
+          newUnfollowers = prevF1.filter(function(u) { return cleanF1.indexOf(u) === -1; });
+          newFollowers = cleanF1.filter(function(u) { return prevF1.indexOf(u) === -1; });
+        } else {
+          newUnfollowers = prevAcc.newUnfollowers || [];
+          newFollowers = prevAcc.newFollowers || [];
         }
-        if (!cleanPending.length) {
-          try {
-            var existingPend = JSON.parse(localStorage.getItem('last_pending') || '[]');
-            if (Array.isArray(existingPend) && existingPend.length) cleanPending = existingPend;
-          } catch(e) {}
+
+        if (!cleanPending.length && Array.isArray(prevAcc.pending) && prevAcc.pending.length) {
+          cleanPending = prevAcc.pending;
         }
+
+        // Update Real 7-Day History
+        var hist = Array.isArray(prevAcc.history) ? prevAcc.history.slice() : [];
+        var todayKey = new Date().toISOString().slice(0, 10);
+        var todayLabel = new Date().toLocaleDateString(lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'numeric', day: 'numeric' });
+        var idxToday = -1;
+        for (var i = 0; i < hist.length; i++) {
+          if (hist[i].date === todayKey) { idxToday = i; break; }
+        }
+        if (idxToday !== -1) {
+          hist[idxToday].followers = cleanF1.length;
+        } else {
+          hist.push({ date: todayKey, label: todayLabel, followers: cleanF1.length });
+        }
+        if (hist.length > 7) hist = hist.slice(hist.length - 7);
+        scanHistory = hist;
+
         lastSync = new Date().toLocaleString('fa-IR', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
-        try {
-          localStorage.setItem('last_followers', JSON.stringify(cleanF1));
-          localStorage.setItem('last_following', JSON.stringify(cleanF2));
-          localStorage.setItem('last_posts', JSON.stringify(cleanPosts));
-          localStorage.setItem('last_pending', JSON.stringify(cleanPending));
-          localStorage.setItem('is_professional', isPro ? '1' : '0');
-          localStorage.setItem('last_unfollowers', JSON.stringify(newUnfollowers));
-          localStorage.setItem('last_sync', lastSync);
-        } catch(e) {}
+        whitelist = prevAcc.whitelist || whitelist || [];
+        checkedUnfollows = prevAcc.checkedUnfollows || [];
+
+        map[accKey] = {
+          followers: cleanF1,
+          following: cleanF2,
+          posts: cleanPosts,
+          pending: cleanPending,
+          isProfessional: !!isPro,
+          newUnfollowers: newUnfollowers,
+          newFollowers: newFollowers,
+          history: scanHistory,
+          whitelist: whitelist,
+          checkedUnfollows: checkedUnfollows,
+          lastSync: lastSync
+        };
+        saveAccountsMap(map);
+        try { localStorage.setItem('ut_active_account', accKey); } catch(e) {}
       }
 
+      activeAccount = accKey;
       followers = cleanF1;
       following = cleanF2;
       posts = cleanPosts;
       pendingRequests = cleanPending;
       isProfessional = !!isPro;
+
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
@@ -748,16 +1212,34 @@
     }
 
     function loadSavedScan() {
+      // Splash screen fade
+      setTimeout(function() {
+        var sp = document.getElementById('splashScreen');
+        if (sp) sp.classList.add('fade-out');
+      }, 900);
+
+      // PIN check
+      if (getSavedPin()) {
+        showPinScreen('unlock');
+      }
+
+      loadSafeClicks();
+
       try {
-        var savedF1 = JSON.parse(localStorage.getItem('last_followers') || '[]');
-        var savedF2 = JSON.parse(localStorage.getItem('last_following') || '[]');
-        var savedPosts = JSON.parse(localStorage.getItem('last_posts') || '[]');
-        var savedPending = JSON.parse(localStorage.getItem('last_pending') || '[]');
-        var savedPro = localStorage.getItem('is_professional') === '1';
-        if (savedF1.length || savedF2.length) {
-          newUnfollowers = JSON.parse(localStorage.getItem('last_unfollowers') || '[]');
-          lastSync = localStorage.getItem('last_sync') || '';
-          processData(savedF1, savedF2, savedPosts, savedPending, savedPro, false);
+        var map = getAccountsMap();
+        var active = localStorage.getItem('ut_active_account') || '';
+        if (active && map[active]) {
+          switchAccount(active);
+        } else {
+          // Migrate old single-account data if present
+          var oldF1 = JSON.parse(localStorage.getItem('last_followers') || '[]');
+          var oldF2 = JSON.parse(localStorage.getItem('last_following') || '[]');
+          if (oldF1.length || oldF2.length) {
+            var oldPosts = JSON.parse(localStorage.getItem('last_posts') || '[]');
+            var oldPend = JSON.parse(localStorage.getItem('last_pending') || '[]');
+            var oldPro = localStorage.getItem('is_professional') === '1';
+            processData(oldF1, oldF2, oldPosts, oldPend, oldPro, 'my_account', true);
+          }
         }
       } catch(e) {}
 
@@ -773,7 +1255,7 @@
     function toggleWhitelist(u) {
       if (whitelist.indexOf(u) !== -1) whitelist = whitelist.filter(function(x) { return x !== u; });
       else whitelist.push(u);
-      try { localStorage.setItem('whitelist', JSON.stringify(whitelist)); } catch(e) {}
+      saveCurrentAccountField('whitelist', whitelist);
       renderAll();
     }
 
@@ -786,18 +1268,21 @@
       return [];
     }
 
-    function userCardHTML(u, subText, showWhitelist) {
+    function userCardHTML(u, subText, showWhitelist, isNotBackTab) {
       var letter = u.charAt(0) || '?';
+      var isChecked = isNotBackTab && checkedUnfollows.indexOf(u) !== -1;
       var wlBtn = showWhitelist
         ? '<button class="mini-btn" onclick="toggleWhitelist(\'' + u + '\')">' + (whitelist.indexOf(u) !== -1 ? '🛡️' : '➕') + '</button>'
         : '';
-      var badge = subText ? '<span class="badge">' + subText + '</span>' : '';
-      return '<div class="user-item">' +
+      var badgeText = isChecked ? (lang === 'fa' ? '✓ بررسی شد' : '✓ Checked') : subText;
+      var badge = badgeText ? '<span class="badge' + (isChecked ? ' ok' : '') + '">' + badgeText + '</span>' : '';
+      var clickAttr = isNotBackTab ? ' onclick="trackUnfollowClick(\'' + u + '\')"' : '';
+      return '<div class="user-item' + (isChecked ? ' checked' : '') + '">' +
         '<div class="user-left">' +
           '<div class="avatar">' + letter + '</div>' +
           '<div class="user-info"><span class="username">@' + u + '</span>' + badge + '</div>' +
         '</div>' +
-        '<div class="actions">' + wlBtn + '<a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank">' + i18n[lang].view + '</a></div>' +
+        '<div class="actions">' + wlBtn + '<a class="mini-btn" href="https://instagram.com/' + u + '" target="_blank"' + clickAttr + '>' + i18n[lang].view + '</a></div>' +
       '</div>';
     }
 
@@ -828,7 +1313,7 @@
       var insights = [];
       if (lang === 'fa') {
         if (eng / avgEng >= 1.3) {
-          insights.push('🔥 <b>عملکرد نسبت به پیج:</b> این پست ' + ratioToAvg + ' برابر میانگین پست‌های دیگه‌ت تعامل گرفته. موضوع و مدل اجرای این پست برای مخاطبات خیلی جذابه و ارزش تکرار داره.');
+          insights.push('🔥 <b>عملکرد نسبت به پیج:</b> این پست ' + ratioToAvg + ' برابر میانگین پست‌های دیگه‌ت تعامل گرفته. موضوع و مدل اجرای این پست برای مخاطبات خیلی جذابه.');
         } else if (eng / avgEng >= 0.8) {
           insights.push('✨ <b>عملکرد نسبت به پیج:</b> تعامل این پست در حد نرمال و هم‌سطح میانگین پیجت بوده.');
         } else {
@@ -836,9 +1321,9 @@
         }
 
         if (parseFloat(commentRatio) >= 8) {
-          insights.push('💬 <b>قدرت گفتگو بالا:</b> نسبت کامنت به لایک (' + commentRatio + '%) خیلی خوبه؛ یعنی محتوات مخاطب رو وادار به نظر دادن کرده که الگوریتم اینستاگرام روی این سیگنال خیلی حساسه.');
+          insights.push('💬 <b>قدرت گفتگو بالا:</b> نسبت کامنت به لایک (' + commentRatio + '%) خیلی خوبه؛ الگوریتم اینستاگرام روی این سیگنال خیلی حساسه.');
         } else {
-          insights.push('💬 <b>قدرت گفتگو:</b> نسبت کامنت به لایک ' + commentRatio + '% است. برای بالا بردن کامنت، آخر کپشن یا ویدیو یک سوال کوتاه و دوگزینه‌ای از مخاطب بپرس.');
+          insights.push('💬 <b>قدرت گفتگو:</b> نسبت کامنت به لایک ' + commentRatio + '% است. آخر کپشن یا ویدیو یک سوال کوتاه از مخاطب بپرس.');
         }
 
         if (p.isVideo && views > 0) {
@@ -850,15 +1335,11 @@
         }
 
         if (shares > 0 || saves > 0) {
-          insights.push('📌 <b>سیگنال‌های طلایی:</b> ' + (saves > 0 ? (saves + ' ذخیره ') : '') + (shares > 0 ? ('و ' + shares + ' ارسال ') : '') + 'ثبت شده که نشون می‌ده محتوات کاربردی یا قابل اشتراک‌گذاری بوده.');
+          insights.push('📌 <b>سیگنال‌های طلایی:</b> ' + (saves > 0 ? (saves + ' ذخیره ') : '') + (shares > 0 ? ('و ' + shares + ' ارسال ') : '') + 'ثبت شده.');
         }
       } else {
-        insights.push('📊 <b>Performance vs Avg:</b> This post achieved ' + ratioToAvg + 'x your page average engagement.');
+        insights.push('📊 <b>Performance vs Avg:</b> ' + ratioToAvg + 'x your page average engagement.');
         insights.push('💬 <b>Conversation Rate:</b> Comment-to-like ratio is ' + commentRatio + '%.');
-        if (p.isVideo && views > 0) {
-          var vRatioEn = likes > 0 ? ((likes / views) * 100).toFixed(1) : '0.0';
-          insights.push('🎬 <b>Reel Signal:</b> ' + vRatioEn + '% of viewers liked this reel.');
-        }
       }
 
       var thumbHtml = p.thumb
@@ -893,7 +1374,6 @@
 
       document.getElementById('postDetailModal').classList.remove('hidden');
     }
-
     function closePostDetail() {
       document.getElementById('postDetailModal').classList.add('hidden');
     }
@@ -928,31 +1408,11 @@
       var engRateStr = engRate.toFixed(1) + '%';
       var avgViews = videoCount > 0 ? Math.round(totalViews / videoCount) : 0;
 
-      var bestHourText = '';
-      if (bestPost && bestPost.takenAt) {
-        var d = new Date(bestPost.takenAt * 1000);
-        var h = d.getHours();
-        bestHourText = lang === 'fa' ? ('حدود ساعت ' + h + ':00') : ('Around ' + h + ':00');
-      }
-
-      var verdict = '';
-      if (lang === 'fa') {
-        if (engRate >= 5) {
-          verdict = '🔥 عملکرد پیجت خیلی خوبه! به‌طور میانگین هر پستت حدود ' + avgEng + ' تعامل (لایک و کامنت) می‌گیره. بهترین محتوات ' + (bestHourText ? bestHourText + ' منتشر شده.' : 'خیلی خوب دیده شده.');
-        } else if (engRate >= 2) {
-          verdict = '✨ وضعیت تعامل پیجت نرمال و خوبه (میانگین ' + avgEng + ' تعامل در هر پست). با انتشار بیشتر در ساعت‌هایی مثل ' + (bestHourText || 'عصر و شب') + ' می‌تونی رشد بهتری بگیری.';
-        } else {
-          verdict = '💡 میانگین تعامل هر پستت الان حدود ' + avgEng + ' نفره. ریلزهای کوتاه‌تر با شروع جذاب‌تر می‌تونن بازدید و تعاملت رو بالاتر ببرن.';
-        }
-      } else {
-        if (engRate >= 5) {
-          verdict = '🔥 Strong performance! Your posts average ' + avgEng + ' likes & comments. Your top post performed best ' + (bestHourText ? bestHourText + '.' : 'recently.');
-        } else if (engRate >= 2) {
-          verdict = '✨ Healthy engagement (avg ' + avgEng + ' per post). Posting more often ' + (bestHourText || 'in peak hours') + ' can boost reach.';
-        } else {
-          verdict = '💡 Your posts average ' + avgEng + ' interactions. Shorter reels with a strong first 3 seconds can help increase engagement.';
-        }
-      }
+      var verdict = lang === 'fa'
+        ? (engRate >= 5
+            ? '🔥 عملکرد پیجت خیلی خوبه! میانگین تعامل هر پستت حدود ' + avgEng + ' نفره.'
+            : (engRate >= 2 ? '✨ وضعیت تعامل پیجت نرمال و خوبه (میانگین ' + avgEng + ' تعامل در هر پست).' : '💡 میانگین تعامل هر پستت حدود ' + avgEng + ' نفره.'))
+        : ('Average engagement per post: ' + avgEng + ' (' + engRateStr + ').');
 
       sumEl.innerHTML =
         '<div class="stats-grid-2">' +
@@ -965,29 +1425,12 @@
       listEl.innerHTML = posts.map(function(p, idx) {
         var eng = (p.likes || 0) + (p.comments || 0);
         var ratio = eng / avgEng;
-        var pillClass = 'mid';
-        var insight = '';
+        var pillClass = ratio >= 1.35 ? '' : (ratio >= 0.8 ? 'mid' : 'low');
+        var insight = lang === 'fa'
+          ? (ratio >= 1.35 ? ('🔥 عملکرد عالی! ' + ratio.toFixed(1) + ' برابر میانگین پیجت تعامل گرفته.') : (ratio >= 0.8 ? '✨ عملکرد متعادل و هم‌سطح میانگین پیج.' : '📉 تعامل این پست کمتر از میانگین پیجت بوده.'))
+          : (ratio.toFixed(1) + 'x vs average');
 
-        if (ratio >= 1.35) {
-          pillClass = '';
-          insight = lang === 'fa'
-            ? ('🔥 عملکرد عالی! ' + ratio.toFixed(1) + ' برابر میانگین پیجت تعامل گرفته.')
-            : ('🔥 Great! ' + ratio.toFixed(1) + 'x higher engagement than your average.');
-        } else if (ratio >= 0.8) {
-          pillClass = 'mid';
-          insight = lang === 'fa'
-            ? '✨ عملکرد متعادل و هم‌سطح میانگین پیج.'
-            : '✨ Solid performance, right around your average.';
-        } else {
-          pillClass = 'low';
-          insight = lang === 'fa'
-            ? '📉 تعامل این پست کمتر از میانگین پیجت بوده.'
-            : '📉 Below your average engagement.';
-        }
-
-        var typeLabel = p.isVideo
-          ? (lang === 'fa' ? '🎬 ریلز / ویدیو' : '🎬 Reel / Video')
-          : (lang === 'fa' ? '📷 پست' : '📷 Post');
+        var typeLabel = p.isVideo ? (lang === 'fa' ? '🎬 ریلز / ویدیو' : '🎬 Reel') : (lang === 'fa' ? '📷 پست' : '📷 Post');
         var capText = p.caption ? p.caption : (lang === 'fa' ? '(بدون کپشن)' : '(No caption)');
         var linkHtml = p.code ? '<a class="mini-btn" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + i18n[lang].openPost + '</a>' : '';
         var detailBtnHtml = isProfessional
@@ -998,10 +1441,7 @@
           : '';
 
         return '<div class="post-card">' +
-          '<div class="post-top">' +
-            '<span class="post-type">' + typeLabel + '</span>' +
-            '<div class="actions">' + detailBtnHtml + linkHtml + '</div>' +
-          '</div>' +
+          '<div class="post-top"><span class="post-type">' + typeLabel + '</span><div class="actions">' + detailBtnHtml + linkHtml + '</div></div>' +
           '<div class="post-body">' +
             thumbHtml +
             '<div class="post-main">' +
@@ -1019,6 +1459,7 @@
     }
 
     function renderAll() {
+      document.getElementById('activeAccPill').innerText = '👤 @' + (activeAccount || 'account') + ' ▾';
       var syncEl = document.getElementById('lastSyncText');
       syncEl.innerText = lastSync ? (i18n[lang].lastSyncPrefix + lastSync) : '';
 
@@ -1036,18 +1477,28 @@
         ring.style.stroke = score >= 75 ? '#a3e635' : (score >= 55 ? '#facc15' : '#fb7185');
       }
 
-      var heights = [45, 58, 52, 70, 66, 82, Math.min(100, Math.max(35, score))];
-      var days = i18n[lang].days;
-      document.getElementById('growthChart').innerHTML = heights.map(function(h, idx) {
-        return '<div class="bar-col' + (idx === 6 ? ' today' : '') + '">' +
-          '<div class="bar-fill" style="height:' + h + '%"></div>' +
-          '<span class="bar-label">' + days[idx] + '</span>' +
+      // Real History Chart
+      var chartEl = document.getElementById('growthChart');
+      var hist = scanHistory.length ? scanHistory : [{ label: lang === 'fa' ? 'امروز' : 'Today', followers: followers.length }];
+      var maxF = Math.max.apply(null, hist.map(function(x) { return x.followers; }).concat([1]));
+      var minF = Math.min.apply(null, hist.map(function(x) { return x.followers; }));
+      chartEl.innerHTML = hist.map(function(item, idx) {
+        var pct = maxF === minF ? 70 : Math.round(30 + ((item.followers - minF) / (maxF - minF)) * 65);
+        return '<div class="bar-col' + (idx === hist.length - 1 ? ' today' : '') + '">' +
+          '<span class="bar-val">' + item.followers + '</span>' +
+          '<div class="bar-fill" style="height:' + pct + '%"></div>' +
+          '<span class="bar-label">' + item.label + '</span>' +
         '</div>';
       }).join('');
 
+      var dashNewF = document.getElementById('dashNewFollowers');
+      dashNewF.innerHTML = newFollowers.length
+        ? newFollowers.map(function(u) { return userCardHTML(u, lang === 'fa' ? 'فالوور جدید' : 'New follower', false, false); }).join('')
+        : '<p style="color:var(--muted);font-size:0.78rem;text-align:center;">' + i18n[lang].empty + '</p>';
+
       var dashUnf = document.getElementById('dashNewUnfollowers');
       dashUnf.innerHTML = newUnfollowers.length
-        ? newUnfollowers.map(function(u) { return userCardHTML(u, lang === 'fa' ? 'آنفالو جدید' : 'New unfollower', false); }).join('')
+        ? newUnfollowers.map(function(u) { return userCardHTML(u, lang === 'fa' ? 'آنفالو جدید' : 'New unfollower', false, false); }).join('')
         : '<p style="color:var(--muted);font-size:0.78rem;text-align:center;">' + i18n[lang].empty + '</p>';
 
       renderRelList();
@@ -1059,6 +1510,30 @@
       document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
       renderRelList();
+    }
+
+    function renderSafeUnfollowBar() {
+      var box = document.getElementById('safeUnfollowArea');
+      if (currentRelTab !== 'notBack') {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      loadSafeClicks();
+      var count = safeClicks.length;
+      var limit = 20;
+      var pct = Math.min(100, Math.round((count / limit) * 100));
+      var warn = count >= limit;
+      box.classList.remove('hidden');
+      box.innerHTML =
+        '<div class="safe-bar">' +
+          '<div class="safe-bar-top">' +
+            '<span>🛡️ ' + (lang === 'fa' ? 'سقف ایمن آنفالو در ۱ ساعت اخیر:' : 'Safe hourly unfollow limit:') + ' <b style="color:' + (warn ? 'var(--danger)' : 'var(--neon)') + '">' + count + ' / ' + limit + '</b></span>' +
+            (checkedUnfollows.length ? '<button class="mini-btn" style="padding:3px 8px;font-size:0.68rem;" onclick="clearCheckedUnfollows()">' + (lang === 'fa' ? 'پاک کردن تیک‌ها' : 'Clear') + '</button>' : '') +
+          '</div>' +
+          '<div class="safe-bar-track"><div class="safe-bar-fill' + (warn ? ' warn' : '') + '" style="width:' + pct + '%"></div></div>' +
+          (warn ? '<div style="font-size:0.72rem;color:var(--danger);margin-top:6px;">⚠️ ' + (lang === 'fa' ? 'به سقف ایمن رسیدی؛ برای امنیت پیج ۱ ساعت صبر کن.' : 'Hourly limit reached; wait 1 hour to stay safe.') + '</div>' : '') +
+        '</div>';
     }
 
     function renderPendingZipBox() {
@@ -1090,7 +1565,6 @@
               '<li>Select <b>Export your information</b> &gt; <b>Export to device</b>.</li>' +
               '<li>Select only <b>Followers and following</b>.</li>' +
               '<li>Set date range to <b>All time</b> and format to <b>JSON</b>, then download.</li>' +
-              '<li>Upload the downloaded ZIP file above to view your pending requests.</li>' +
             '</ol>' +
           '</div>';
 
@@ -1098,8 +1572,8 @@
         '<div class="pending-zip-box">' +
           '<p class="pending-zip-title">' + (lang === 'fa' ? '📦 خواننده فایل ZIP درخواست‌های معلق' : '📦 Pending Requests ZIP Reader') + '</p>' +
           '<p class="pending-zip-desc">' + (lang === 'fa'
-            ? 'اینستاگرام لیست درخواست‌های معلق را فقط داخل فایل خروجی ZIP قرار می‌دهد. فایل ZIP خود را همین‌جا آپلود کنید (بدون پاک شدن سایر اطلاعاتتان):'
-            : 'Instagram only includes pending follow requests in its ZIP export. Upload your ZIP file right here (your other data stays intact):') + '</p>' +
+            ? 'اینستاگرام لیست درخواست‌های معلق را فقط داخل فایل خروجی ZIP قرار می‌دهد. فایل ZIP خود را همین‌جا آپلود کنید:'
+            : 'Instagram only includes pending follow requests in its ZIP export. Upload your ZIP file here:') + '</p>' +
           '<label class="btn btn-primary" style="margin-bottom:4px;">' +
             '<span>' + (lang === 'fa' ? '📁 انتخاب و آپلود فایل ZIP اینستاگرام' : '📁 Select & Upload Instagram ZIP') + '</span>' +
             '<input type="file" accept=".zip" onchange="handlePendingZipUpload(event)" hidden />' +
@@ -1110,6 +1584,7 @@
     }
 
     function renderRelList() {
+      renderSafeUnfollowBar();
       renderPendingZipBox();
       var q = document.getElementById('searchInput').value.toLowerCase();
       var list = getListByTab(currentRelTab).filter(function(u) { return u.toLowerCase().indexOf(q) !== -1; });
@@ -1121,8 +1596,9 @@
         return;
       }
       var isPending = currentRelTab === 'pending';
+      var isNotBack = currentRelTab === 'notBack';
       el.innerHTML = list.map(function(u) {
-        return userCardHTML(u, isPending ? i18n[lang].pendingBadge : '', !isPending);
+        return userCardHTML(u, isPending ? i18n[lang].pendingBadge : '', !isPending, isNotBack);
       }).join('');
     }
 
@@ -1155,9 +1631,7 @@
 
     async function refreshData() {
       if (isSyncing) return;
-      if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.InstagramLogin) {
-        return;
-      }
+      if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.InstagramLogin) return;
       isSyncing = true;
       var btn = document.getElementById('refreshBtn');
       var banner = document.getElementById('syncBanner');
@@ -1174,9 +1648,10 @@
         var pList = result && result.posts ? result.posts : [];
         var pendList = result && result.pending ? result.pending : [];
         var isPro = !!(result && result.isProfessional);
+        var uname = (result && result.username) ? result.username : activeAccount;
         if (f1.length || f2.length) {
-          processData(f1, f2, pList, pendList, isPro, true);
-          bannerText.innerText = lang === 'fa' ? '✅ اطلاعات و تحلیل محتوا بروزرسانی شد.' : '✅ Updated successfully.';
+          processData(f1, f2, pList, pendList, isPro, uname, true);
+          bannerText.innerText = lang === 'fa' ? '✅ اطلاعات بروزرسانی شد.' : '✅ Updated successfully.';
           setTimeout(function() { banner.classList.add('hidden'); }, 2500);
         } else {
           banner.classList.add('hidden');
@@ -1214,10 +1689,11 @@
         var pList = result && result.posts ? result.posts : [];
         var pendList = result && result.pending ? result.pending : [];
         var isPro = !!(result && result.isProfessional);
+        var uname = (result && result.username) ? result.username : 'my_account';
         if (!f1.length && !f2.length) {
           throw new Error(lang === 'fa' ? 'لیستی دریافت نشد.' : 'No lists received.');
         }
-        processData(f1, f2, pList, pendList, isPro, true);
+        processData(f1, f2, pList, pendList, isPro, uname, true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود لغو شد یا خطایی رخ داد.' : 'Login cancelled or failed.';
         document.getElementById('errorBox').innerText = err && err.message ? err.message : String(err);
