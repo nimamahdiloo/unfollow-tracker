@@ -40,9 +40,8 @@
       color: var(--text);
       padding-bottom: 92px;
     }
-    .container { max-width: 480px; margin: 0 auto; padding: 18px 16px; }
+    .container { max-width: 480px; margin: 0 auto; padding: 42px 16px 18px; }
 
-    /* Header */
     .top-bar {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 20px; padding: 4px 2px;
@@ -61,7 +60,6 @@
       font-weight: 700; backdrop-filter: blur(10px);
     }
 
-    /* Glass Cards */
     .card {
       background: var(--card); border: 1px solid var(--card-border);
       border-radius: 20px; padding: 18px; margin-bottom: 14px;
@@ -70,7 +68,6 @@
     .card-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; display: block; }
     .card-sub { font-size: 0.76rem; color: var(--muted); margin: 0; }
 
-    /* Hero Onboarding */
     .hero-badge {
       display: inline-block; padding: 5px 12px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.12); color: var(--primary);
@@ -80,7 +77,6 @@
     .hero-title { margin: 0 0 8px; font-size: 1.25rem; font-weight: 800; line-height: 1.5; }
     .hero-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.75; margin: 0 0 18px; }
 
-    /* Buttons */
     .btn {
       width: 100%; padding: 14px 16px; border-radius: 14px; border: none;
       font-size: 0.92rem; font-weight: 700; cursor: pointer;
@@ -105,7 +101,6 @@
       color: var(--primary); padding: 10px; font-size: 0.82rem;
     }
 
-    /* Stats Grid */
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-box {
       background: var(--card); border: 1px solid var(--card-border);
@@ -117,7 +112,6 @@
     .highlight { color: var(--danger); }
     .accent-text { color: var(--primary); }
 
-    /* Health Ring SVG */
     .flex-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .ring-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
     .ring-wrap svg { transform: rotate(-90deg); width: 76px; height: 76px; }
@@ -131,7 +125,6 @@
       font-size: 1.2rem; font-weight: 800; color: var(--text);
     }
 
-    /* 7-Day Growth Chart */
     .chart-bars {
       display: flex; align-items: flex-end; justify-content: space-between;
       height: 110px; gap: 8px; margin-top: 16px; padding: 0 4px;
@@ -144,7 +137,6 @@
     .bar-col.today .bar-fill { background: var(--ig-grad); opacity: 1; }
     .bar-label { font-size: 0.66rem; color: var(--muted); }
 
-    /* Tabs & Search */
     .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
@@ -160,7 +152,6 @@
     }
     .search-input:focus { border-color: var(--primary); }
 
-    /* User Items with Avatars */
     .user-item {
       display: flex; justify-content: space-between; align-items: center;
       background: rgba(15, 23, 42, 0.55); border: 1px solid var(--card-border);
@@ -186,7 +177,6 @@
       cursor: pointer; text-decoration: none;
     }
 
-    /* Glass Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 12px; left: 14px; right: 14px; max-width: 452px; margin: 0 auto;
       background: rgba(15, 23, 42, 0.86); border: 1px solid var(--card-border);
@@ -222,28 +212,25 @@
       <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
     </div>
 
-    <!-- Onboarding -->
     <div id="onboardingView" class="card">
       <span class="hero-badge" id="heroBadge">🛡️ بدون نیاز به رمز در روش امن</span>
       <h2 class="hero-title" id="heroTitle">کنترل کامل فالوورها و آنفالورها</h2>
       <p class="hero-desc" id="welcomeText">
-        فایل ZIP خروجی اینستاگرام را آپلود کنید تا بدون محدودیت و ریسک بن، لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.
+        با اکانت اینستاگرام خود وارد شوید یا فایل ZIP خروجی را آپلود کنید تا لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.
       </p>
+      <button class="btn btn-login" onclick="startInstagramLogin()" id="loginBtn">
+        🔐 ورود خودکار با اینستاگرام (WebView)
+      </button>
       <label class="btn btn-primary">
         <span id="uploadLabel">📁 آپلود فایل ZIP اینستاگرام (روش امن)</span>
         <input type="file" accept=".zip" onchange="handleZipUpload(event)" hidden />
       </label>
-      <button class="btn btn-login" onclick="startInstagramLogin()" id="loginBtn">
-        🔐 ورود خودکار با اینستاگرام (WebView)
-      </button>
       <button class="btn btn-secondary" onclick="loadDemoData()" id="demoBtn">▶ مشاهده با داده‌های نمونه (دمو)</button>
       <div id="statusMsg" class="status-text"></div>
       <div id="errorBox" class="error-box"></div>
     </div>
 
-    <!-- Main App -->
     <div id="mainApp" class="hidden">
-      <!-- Dashboard -->
       <div id="sec-dashboard">
         <div class="stats-grid">
           <div class="stat-box"><span data-i18n="followers">فالوورها</span><strong id="statFollowers" class="accent-text">0</strong></div>
@@ -277,7 +264,6 @@
         </div>
       </div>
 
-      <!-- Relations -->
       <div id="sec-relations" class="hidden">
         <div class="tabs">
           <button class="tab-btn active" onclick="setRelTab('notBack', this)" data-i18n="tabNotBack">فالوت نکردند</button>
@@ -290,7 +276,6 @@
         <div id="relList"></div>
       </div>
 
-      <!-- Engagement -->
       <div id="sec-engagement" class="hidden">
         <div class="card">
           <strong class="card-title" data-i18n="topEngagers">🔥 طرفداران برتر</strong>
@@ -303,7 +288,6 @@
         </div>
       </div>
 
-      <!-- Guide -->
       <div id="sec-guide" class="hidden">
         <div class="card">
           <strong class="card-title" data-i18n="guideTitle">📖 راهنمای دریافت فایل ZIP از اینستاگرام</strong>
@@ -354,7 +338,7 @@
         appTitle: 'آنفالو یاب هوشمند', appSub: 'تحلیلگر امن و دقیق اینستاگرام', langBtn: 'EN',
         heroBadge: '🛡️ بدون نیاز به رمز در روش امن',
         heroTitle: 'کنترل کامل فالوورها و آنفالورها',
-        welcomeText: 'فایل ZIP خروجی اینستاگرام را آپلود کنید تا بدون محدودیت و ریسک بن، لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.',
+        welcomeText: 'با اکانت اینستاگرام خود وارد شوید یا فایل ZIP خروجی را آپلود کنید تا لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.',
         uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (روش امن)',
         loginBtn: '🔐 ورود خودکار با اینستاگرام (WebView)',
         demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
@@ -374,7 +358,7 @@
         appTitle: 'UnfollowTracker', appSub: 'Safe Instagram Analytics', langBtn: 'FA',
         heroBadge: '🛡️ No password needed in Safe Mode',
         heroTitle: 'Full Control of Your Followers',
-        welcomeText: 'Upload your Instagram ZIP export (JSON) to see who doesn\'t follow you back safely without rate limits.',
+        welcomeText: 'Log in with Instagram or upload your ZIP export (JSON) to see who doesn\'t follow you back.',
         uploadLabel: '📁 Upload Instagram ZIP (Safe Mode)',
         loginBtn: '🔐 Auto Login with Instagram (WebView)',
         demoBtn: '▶ Try Demo Data',
@@ -479,8 +463,8 @@
     }
 
     function processData(newF1, newF2) {
-      var cleanF1 = Array.from(new Set(newF1.map(function(u) { return String(u).trim().toLowerCase(); })));
-      var cleanF2 = Array.from(new Set(newF2.map(function(u) { return String(u).trim().toLowerCase(); })));
+      var cleanF1 = Array.from(new Set((newF1 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
+      var cleanF2 = Array.from(new Set((newF2 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var prev = [];
       try { prev = JSON.parse(localStorage.getItem('last_followers') || '[]'); } catch(e) {}
       if (prev.length) newUnfollowers = prev.filter(function(u) { return cleanF1.indexOf(u) === -1; });
@@ -606,59 +590,6 @@
       document.getElementById('statusMsg').innerText = '';
     }
 
-    function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
-
-    async function fetchIgList(userId, type, cookie, csrfToken) {
-      var users = [];
-      var nextMaxId = '';
-      var page = 0;
-      var maxPages = 20;
-
-      while (page < maxPages) {
-        var url = 'https://www.instagram.com/api/v1/friendships/' + userId + '/' + type + '/?count=25' + (nextMaxId ? '&max_id=' + nextMaxId : '');
-        var res = await Capacitor.Plugins.CapacitorHttp.get({
-          url: url,
-          headers: {
-            'Cookie': cookie,
-            'X-IG-App-ID': '936619743392459',
-            'X-CSRFToken': csrfToken,
-            'X-Requested-With': 'XMLHttpRequest',
-            'Referer': 'https://www.instagram.com/',
-            'Accept': '*/*',
-            'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
-          }
-        });
-
-        if (res.status === 429) {
-          throw new Error(lang === 'fa'
-            ? 'HTTP 429: محدودیت موقت اینستاگرام (سرور فیلترشکن را عوض کنید یا از فایل ZIP استفاده کنید).'
-            : 'HTTP 429: Instagram rate limit. Change VPN server or use ZIP mode.');
-        }
-        if (res.status !== 200) {
-          throw new Error('HTTP ' + res.status + ' - ' + (typeof res.data === 'string' ? res.data.slice(0, 120) : ''));
-        }
-        if (!res.data || (typeof res.data === 'string' && !res.data.trim())) {
-          throw new Error('Empty response (Status ' + res.status + ')');
-        }
-
-        var data = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
-        if (!data || !data.users) break;
-
-        data.users.forEach(function(u) { if (u.username) users.push(String(u.username).trim().toLowerCase()); });
-        nextMaxId = data.next_max_id;
-        page++;
-
-        document.getElementById('statusMsg').innerText =
-          lang === 'fa'
-            ? 'در حال دریافت ' + (type === 'followers' ? 'فالوورها' : 'فالوینگ‌ها') + '... (' + users.length + ' نفر)'
-            : 'Fetching ' + type + '... (' + users.length + ' users)';
-
-        if (!nextMaxId) break;
-        await sleep(3000);
-      }
-      return Array.from(new Set(users));
-    }
-
     async function startInstagramLogin() {
       document.getElementById('errorBox').innerText = '';
       if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.InstagramLogin) {
@@ -668,15 +599,13 @@
         return;
       }
       try {
-        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال باز کردن صفحه ورود اینستاگرام...' : 'Opening Instagram login...';
-        var auth = await window.Capacitor.Plugins.InstagramLogin.openLogin();
-        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود موفق! صبر برای شروع دریافت لیست‌ها...' : 'Logged in! Waiting to fetch lists...';
-
-        await sleep(3000);
-        var f1 = await fetchIgList(auth.ds_user_id, 'followers', auth.cookie, auth.csrftoken);
-        await sleep(3000);
-        var f2 = await fetchIgList(auth.ds_user_id, 'following', auth.cookie, auth.csrftoken);
-
+        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال باز کردن اینستاگرام...' : 'Opening Instagram...';
+        var result = await window.Capacitor.Plugins.InstagramLogin.openLogin();
+        var f1 = result && result.followers ? result.followers : [];
+        var f2 = result && result.following ? result.following : [];
+        if (!f1.length && !f2.length) {
+          throw new Error(lang === 'fa' ? 'لیستی دریافت نشد.' : 'No lists received.');
+        }
         processData(f1, f2);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود لغو شد یا خطایی رخ داد.' : 'Login cancelled or failed.';
