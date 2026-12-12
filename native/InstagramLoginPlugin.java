@@ -209,6 +209,7 @@ public class InstagramLoginPlugin extends Plugin {
             JSONArray f1 = obj.optJSONArray("followers");
             JSONArray f2 = obj.optJSONArray("following");
             JSONArray postsArr = obj.optJSONArray("posts");
+            boolean isProfessional = obj.optBoolean("isProfessional", false);
 
             JSArray jsF1 = new JSArray();
             if (f1 != null) {
@@ -228,6 +229,8 @@ public class InstagramLoginPlugin extends Plugin {
                         jp.put("likes", p.optInt("likes", 0));
                         jp.put("comments", p.optInt("comments", 0));
                         jp.put("views", p.optInt("views", 0));
+                        jp.put("shares", p.optInt("shares", 0));
+                        jp.put("saves", p.optInt("saves", 0));
                         jp.put("isVideo", p.optBoolean("isVideo", false));
                         jp.put("caption", p.optString("caption", ""));
                         jp.put("takenAt", p.optLong("takenAt", 0));
@@ -241,6 +244,7 @@ public class InstagramLoginPlugin extends Plugin {
             ret.put("followers", jsF1);
             ret.put("following", jsF2);
             ret.put("posts", jsPosts);
+            ret.put("isProfessional", isProfessional);
             ret.put("pending", new JSArray());
             call.resolve(ret);
         } catch (Exception e) {
@@ -305,43 +309,54 @@ public class InstagramLoginPlugin extends Plugin {
                 "    }" +
                 "    return Array.from(new Set(users));" +
                 "  }" +
-                "  function findPostsInObj(obj, out, seen, targetUid) {" +
-                "    if (!obj || typeof obj !== 'object' || out.length >= 12) return;" +
+                "  function findPostsInObj(obj, out, seen, targetUid, meta) {" +
+                "    if (!obj || typeof obj !== 'object') return;" +
                 "    if (Array.isArray(obj)) {" +
-                "      for (var i = 0; i < obj.length; i++) findPostsInObj(obj[i], out, seen, targetUid);" +
+                "      for (var i = 0; i < obj.length; i++) findPostsInObj(obj[i], out, seen, targetUid, meta);" +
                 "      return;" +
                 "    }" +
-                "    var code = obj.code || obj.shortcode;" +
-                "    var hasMetrics = (typeof obj.like_count === 'number') || (obj.edge_liked_by && typeof obj.edge_liked_by.count === 'number') || (obj.edge_media_preview_like && typeof obj.edge_media_preview_like.count === 'number');" +
-                "    if (code && typeof code === 'string' && hasMetrics) {" +
-                "      var ownerId = (obj.user && String(obj.user.pk || obj.user.id || '')) || (obj.owner && String(obj.owner.id || '')) || '';" +
-                "      if ((!ownerId || ownerId === targetUid) && !seen[code]) {" +
-                "        seen[code] = true;" +
-                "        var cap = '';" +
-                "        if (obj.caption && obj.caption.text) cap = String(obj.caption.text);" +
-                "        else if (obj.edge_media_to_caption && obj.edge_media_to_caption.edges && obj.edge_media_to_caption.edges[0] && obj.edge_media_to_caption.edges[0].node) cap = String(obj.edge_media_to_caption.edges[0].node.text || '');" +
-                "        var thumb = '';" +
-                "        if (obj.image_versions2 && obj.image_versions2.candidates && obj.image_versions2.candidates.length) thumb = obj.image_versions2.candidates[0].url || '';" +
-                "        else if (obj.carousel_media && obj.carousel_media[0] && obj.carousel_media[0].image_versions2 && obj.carousel_media[0].image_versions2.candidates && obj.carousel_media[0].image_versions2.candidates.length) thumb = obj.carousel_media[0].image_versions2.candidates[0].url || '';" +
-                "        else if (obj.thumbnail_src) thumb = obj.thumbnail_src;" +
-                "        else if (obj.display_url) thumb = obj.display_url;" +
-                "        else if (obj.display_uri) thumb = obj.display_uri;" +
-                "        out.push({" +
-                "          code: code," +
-                "          likes: (typeof obj.like_count === 'number') ? obj.like_count : ((obj.edge_liked_by && obj.edge_liked_by.count) || (obj.edge_media_preview_like && obj.edge_media_preview_like.count) || 0)," +
-                "          comments: (typeof obj.comment_count === 'number') ? obj.comment_count : ((obj.edge_media_to_comment && obj.edge_media_to_comment.count) || 0)," +
-                "          views: obj.play_count || obj.view_count || obj.video_view_count || 0," +
-                "          isVideo: (obj.media_type === 2) || !!obj.is_video," +
-                "          caption: cap.replace(/\\s+/g, ' ').slice(0, 65)," +
-                "          takenAt: obj.taken_at || obj.taken_at_timestamp || 0," +
-                "          thumb: thumb" +
-                "        });" +
+                "    var objId = String(obj.pk || obj.id || '');" +
+                "    if (objId === targetUid) {" +
+                "      if (obj.is_private === true) meta.isPrivate = true;" +
+                "      if (obj.is_business_account === true || obj.is_professional_account === true || obj.account_type === 2 || obj.account_type === 3) {" +
+                "        meta.isProfessional = true;" +
                 "      }" +
-                "      return;" +
+                "    }" +
+                "    if (out.length < 12) {" +
+                "      var code = obj.code || obj.shortcode;" +
+                "      var hasMetrics = (typeof obj.like_count === 'number') || (obj.edge_liked_by && typeof obj.edge_liked_by.count === 'number') || (obj.edge_media_preview_like && typeof obj.edge_media_preview_like.count === 'number');" +
+                "      if (code && typeof code === 'string' && hasMetrics) {" +
+                "        var ownerId = (obj.user && String(obj.user.pk || obj.user.id || '')) || (obj.owner && String(obj.owner.id || '')) || '';" +
+                "        if ((!ownerId || ownerId === targetUid) && !seen[code]) {" +
+                "          seen[code] = true;" +
+                "          var cap = '';" +
+                "          if (obj.caption && obj.caption.text) cap = String(obj.caption.text);" +
+                "          else if (obj.edge_media_to_caption && obj.edge_media_to_caption.edges && obj.edge_media_to_caption.edges[0] && obj.edge_media_to_caption.edges[0].node) cap = String(obj.edge_media_to_caption.edges[0].node.text || '');" +
+                "          var thumb = '';" +
+                "          if (obj.image_versions2 && obj.image_versions2.candidates && obj.image_versions2.candidates.length) thumb = obj.image_versions2.candidates[0].url || '';" +
+                "          else if (obj.carousel_media && obj.carousel_media[0] && obj.carousel_media[0].image_versions2 && obj.carousel_media[0].image_versions2.candidates && obj.carousel_media[0].image_versions2.candidates.length) thumb = obj.carousel_media[0].image_versions2.candidates[0].url || '';" +
+                "          else if (obj.thumbnail_src) thumb = obj.thumbnail_src;" +
+                "          else if (obj.display_url) thumb = obj.display_url;" +
+                "          else if (obj.display_uri) thumb = obj.display_uri;" +
+                "          out.push({" +
+                "            code: code," +
+                "            likes: (typeof obj.like_count === 'number') ? obj.like_count : ((obj.edge_liked_by && obj.edge_liked_by.count) || (obj.edge_media_preview_like && obj.edge_media_preview_like.count) || 0)," +
+                "            comments: (typeof obj.comment_count === 'number') ? obj.comment_count : ((obj.edge_media_to_comment && obj.edge_media_to_comment.count) || 0)," +
+                "            views: obj.play_count || obj.view_count || obj.video_view_count || 0," +
+                "            shares: obj.reshare_count || obj.share_count || 0," +
+                "            saves: obj.save_count || 0," +
+                "            isVideo: (obj.media_type === 2) || !!obj.is_video," +
+                "            caption: cap.replace(/\\s+/g, ' ').slice(0, 65)," +
+                "            takenAt: obj.taken_at || obj.taken_at_timestamp || 0," +
+                "            thumb: thumb" +
+                "          });" +
+                "        }" +
+                "        return;" +
+                "      }" +
                 "    }" +
                 "    var keys = Object.keys(obj);" +
                 "    for (var k = 0; k < keys.length; k++) {" +
-                "      findPostsInObj(obj[keys[k]], out, seen, targetUid);" +
+                "      findPostsInObj(obj[keys[k]], out, seen, targetUid, meta);" +
                 "    }" +
                 "  }" +
                 "  function findUsernameFromDom() {" +
@@ -356,9 +371,10 @@ public class InstagramLoginPlugin extends Plugin {
                 "    } catch(e) {}" +
                 "    return '';" +
                 "  }" +
-                "  async function fetchPosts() {" +
+                "  async function fetchPostsAndMeta() {" +
                 "    var out = [];" +
                 "    var seen = {};" +
+                "    var meta = { isProfessional: false, isPrivate: false };" +
                 "    try {" +
                 "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
                 "      var uname = findUsernameFromDom();" +
@@ -366,13 +382,14 @@ public class InstagramLoginPlugin extends Plugin {
                 "        var rp = await fetch('/' + encodeURIComponent(uname) + '/', { method: 'GET', credentials: 'include' });" +
                 "        if (rp.ok) {" +
                 "          var htmlText = await rp.text();" +
+                "          if (htmlText.indexOf('\"is_professional_account\":true') !== -1 || htmlText.indexOf('\"is_business_account\":true') !== -1) meta.isProfessional = true;" +
+                "          if (htmlText.indexOf('\"is_private\":true') !== -1) meta.isPrivate = true;" +
                 "          var doc = new DOMParser().parseFromString(htmlText, 'text/html');" +
                 "          var scripts = doc.querySelectorAll('script[type=\"application/json\"]');" +
                 "          scripts.forEach(function(sc) {" +
-                "            if (out.length >= 12) return;" +
                 "            var txt = sc.textContent || '';" +
-                "            if (txt.indexOf('like_count') !== -1 || txt.indexOf('edge_liked_by') !== -1 || txt.indexOf('timeline_media') !== -1) {" +
-                "              try { findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "'); } catch(e) {}" +
+                "            if (txt.indexOf('like_count') !== -1 || txt.indexOf('edge_liked_by') !== -1 || txt.indexOf('timeline_media') !== -1 || txt.indexOf('is_business_account') !== -1) {" +
+                "              try { findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "', meta); } catch(e) {}" +
                 "            }" +
                 "          });" +
                 "        }" +
@@ -384,7 +401,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "              var clone = resp.clone();" +
                 "              var txt = await clone.text();" +
                 "              if (txt && (txt.indexOf('like_count') !== -1 || txt.indexOf('edge_liked_by') !== -1)) {" +
-                "                findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "');" +
+                "                findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "', meta);" +
                 "              }" +
                 "            } catch(e) {}" +
                 "            return resp;" +
@@ -395,7 +412,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "              try {" +
                 "                var txt = this.responseText || '';" +
                 "                if (txt && (txt.indexOf('like_count') !== -1 || txt.indexOf('edge_liked_by') !== -1)) {" +
-                "                  findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "');" +
+                "                  findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "', meta);" +
                 "                }" +
                 "              } catch(e) {}" +
                 "            });" +
@@ -412,15 +429,16 @@ public class InstagramLoginPlugin extends Plugin {
                 "        }" +
                 "      }" +
                 "    } catch(e) {}" +
-                "    return out;" +
+                "    if (meta.isPrivate) meta.isProfessional = false;" +
+                "    return { posts: out, isProfessional: meta.isProfessional };" +
                 "  }" +
                 "  report('در حال اتصال در پس‌زمینه...');" +
                 "  var f1 = await fetchList('followers');" +
                 "  await sleep(randDelay(1800, 3000));" +
                 "  var f2 = await fetchList('following');" +
                 "  await sleep(randDelay(1200, 2200));" +
-                "  var posts = await fetchPosts();" +
-                "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2, posts: posts }));" +
+                "  var pm = await fetchPostsAndMeta();" +
+                "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2, posts: pm.posts, isProfessional: pm.isProfessional }));" +
                 "} catch (e) {" +
                 "  IgBridge.onError(e && e.message ? e.message : String(e));" +
                 "}" +
