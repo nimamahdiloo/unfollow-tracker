@@ -209,7 +209,6 @@ public class InstagramLoginPlugin extends Plugin {
             JSONArray f1 = obj.optJSONArray("followers");
             JSONArray f2 = obj.optJSONArray("following");
             JSONArray postsArr = obj.optJSONArray("posts");
-            JSONArray pendingArr = obj.optJSONArray("pending");
 
             JSArray jsF1 = new JSArray();
             if (f1 != null) {
@@ -218,10 +217,6 @@ public class InstagramLoginPlugin extends Plugin {
             JSArray jsF2 = new JSArray();
             if (f2 != null) {
                 for (int i = 0; i < f2.length(); i++) jsF2.put(f2.getString(i));
-            }
-            JSArray jsPending = new JSArray();
-            if (pendingArr != null) {
-                for (int i = 0; i < pendingArr.length(); i++) jsPending.put(pendingArr.getString(i));
             }
             JSArray jsPosts = new JSArray();
             if (postsArr != null) {
@@ -246,7 +241,7 @@ public class InstagramLoginPlugin extends Plugin {
             ret.put("followers", jsF1);
             ret.put("following", jsF2);
             ret.put("posts", jsPosts);
-            ret.put("pending", jsPending);
+            ret.put("pending", new JSArray());
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("Parse error: " + e.getMessage());
@@ -309,55 +304,6 @@ public class InstagramLoginPlugin extends Plugin {
                 "      await sleep(randDelay(1800, 3500));" +
                 "    }" +
                 "    return Array.from(new Set(users));" +
-                "  }" +
-                "  async function fetchPendingRequests() {" +
-                "    var pending = [];" +
-                "    var dbg = [];" +
-                "    try {" +
-                "      report('در حال بررسی درخواست‌های فالو معلق...');" +
-                "      var cursor = '';" +
-                "      for (var p = 0; p < 8; p++) {" +
-                "        var url = '/accounts/access_tool/current_follow_requests?__a=1&__d=dis' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');" +
-                "        var res = await fetch(url, { method: 'GET', credentials: 'include', headers: headers });" +
-                "        if (p === 0) dbg.push('A1:' + res.status);" +
-                "        if (!res.ok) break;" +
-                "        var txt = await res.text();" +
-                "        var d = null;" +
-                "        try { d = JSON.parse(txt); } catch(e) {}" +
-                "        if (!d || !d.data || !d.data.data) { if (p === 0) dbg.push('A1_NODATA'); break; }" +
-                "        d.data.data.forEach(function(it) {" +
-                "          if (it && it.text) pending.push(String(it.text).trim().toLowerCase());" +
-                "        });" +
-                "        cursor = d.data.cursor || '';" +
-                "        if (!cursor) break;" +
-                "        await sleep(randDelay(1000, 1800));" +
-                "      }" +
-                "      if (!pending.length) {" +
-                "        var r2 = await fetch('/api/v1/web/accounts/access_tool/current_follow_requests/', { method: 'GET', credentials: 'include', headers: headers });" +
-                "        dbg.push('WEB:' + r2.status);" +
-                "        if (r2.ok) {" +
-                "          var d2 = await r2.json();" +
-                "          var arr2 = (d2 && d2.data && d2.data.data) || (d2 && d2.data) || [];" +
-                "          if (Array.isArray(arr2)) arr2.forEach(function(it){ if (it && it.text) pending.push(String(it.text).trim().toLowerCase()); });" +
-                "        }" +
-                "      }" +
-                "      if (!pending.length) {" +
-                "        var rh = await fetch('/accounts/access_tool/current_follow_requests/', { method: 'GET', credentials: 'include' });" +
-                "        dbg.push('HTML:' + rh.status);" +
-                "        if (rh.url && rh.url.indexOf('current_follow_requests') === -1) dbg.push('REDIR:' + rh.url.slice(0, 35));" +
-                "        if (rh.ok) {" +
-                "          var html = await rh.text();" +
-                "          var re = /\"text\":\"([a-zA-Z0-9._]+)\"/g;" +
-                "          var m;" +
-                "          while ((m = re.exec(html)) !== null) {" +
-                "            if (m[1]) pending.push(m[1].trim().toLowerCase());" +
-                "          }" +
-                "        }" +
-                "      }" +
-                "    } catch(e) { dbg.push('ERR'); }" +
-                "    var uniq = Array.from(new Set(pending));" +
-                "    if (!uniq.length) uniq.push('DEBUG_' + dbg.join('_'));" +
-                "    return uniq;" +
                 "  }" +
                 "  function findPostsInObj(obj, out, seen, targetUid) {" +
                 "    if (!obj || typeof obj !== 'object' || out.length >= 12) return;" +
@@ -473,10 +419,8 @@ public class InstagramLoginPlugin extends Plugin {
                 "  await sleep(randDelay(1800, 3000));" +
                 "  var f2 = await fetchList('following');" +
                 "  await sleep(randDelay(1200, 2200));" +
-                "  var pending = await fetchPendingRequests();" +
-                "  await sleep(randDelay(1000, 1800));" +
                 "  var posts = await fetchPosts();" +
-                "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2, posts: posts, pending: pending }));" +
+                "  IgBridge.onSuccess(JSON.stringify({ followers: f1, following: f2, posts: posts }));" +
                 "} catch (e) {" +
                 "  IgBridge.onError(e && e.message ? e.message : String(e));" +
                 "}" +
