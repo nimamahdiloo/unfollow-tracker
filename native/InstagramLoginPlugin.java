@@ -303,35 +303,39 @@ public class InstagramLoginPlugin extends Plugin {
                 "    }" +
                 "    return Array.from(new Set(users));" +
                 "  }" +
-                "  function pushEdges(edges, out) {" +
-                "    if (!edges || !edges.length) return;" +
-                "    edges.forEach(function(ed) {" +
-                "      var n = ed.node;" +
-                "      if (!n) return;" +
-                "      var capEdge = n.edge_media_to_caption && n.edge_media_to_caption.edges && n.edge_media_to_caption.edges[0];" +
-                "      var cap = (capEdge && capEdge.node && capEdge.node.text) ? String(capEdge.node.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
-                "      out.push({" +
-                "        code: n.shortcode || ''," +
-                "        likes: (n.edge_liked_by && n.edge_liked_by.count) || (n.edge_media_preview_like && n.edge_media_preview_like.count) || 0," +
-                "        comments: (n.edge_media_to_comment && n.edge_media_to_comment.count) || 0," +
-                "        views: n.video_view_count || 0," +
-                "        isVideo: !!n.is_video," +
-                "        caption: cap," +
-                "        takenAt: n.taken_at_timestamp || 0" +
-                "      });" +
-                "    });" +
+                "  function findPostsInObj(obj, out, seen, targetUid) {" +
+                "    if (!obj || typeof obj !== 'object' || out.length >= 12) return;" +
+                "    if (Array.isArray(obj)) {" +
+                "      for (var i = 0; i < obj.length; i++) findPostsInObj(obj[i], out, seen, targetUid);" +
+                "      return;" +
+                "    }" +
+                "    var code = obj.code || obj.shortcode;" +
+                "    var hasMetrics = (typeof obj.like_count === 'number') || (obj.edge_liked_by && typeof obj.edge_liked_by.count === 'number') || (obj.edge_media_preview_like && typeof obj.edge_media_preview_like.count === 'number');" +
+                "    if (code && typeof code === 'string' && hasMetrics) {" +
+                "      var ownerId = (obj.user && String(obj.user.pk || obj.user.id || '')) || (obj.owner && String(obj.owner.id || '')) || '';" +
+                "      if ((!ownerId || ownerId === targetUid) && !seen[code]) {" +
+                "        seen[code] = true;" +
+                "        var cap = '';" +
+                "        if (obj.caption && obj.caption.text) cap = String(obj.caption.text);" +
+                "        else if (obj.edge_media_to_caption && obj.edge_media_to_caption.edges && obj.edge_media_to_caption.edges[0] && obj.edge_media_to_caption.edges[0].node) cap = String(obj.edge_media_to_caption.edges[0].node.text || '');" +
+                "        out.push({" +
+                "          code: code," +
+                "          likes: (typeof obj.like_count === 'number') ? obj.like_count : ((obj.edge_liked_by && obj.edge_liked_by.count) || (obj.edge_media_preview_like && obj.edge_media_preview_like.count) || 0)," +
+                "          comments: (typeof obj.comment_count === 'number') ? obj.comment_count : ((obj.edge_media_to_comment && obj.edge_media_to_comment.count) || 0)," +
+                "          views: obj.play_count || obj.view_count || obj.video_view_count || 0," +
+                "          isVideo: (obj.media_type === 2) || !!obj.is_video," +
+                "          caption: cap.replace(/\\s+/g, ' ').slice(0, 65)," +
+                "          takenAt: obj.taken_at || obj.taken_at_timestamp || 0" +
+                "        });" +
+                "      }" +
+                "      return;" +
+                "    }" +
+                "    var keys = Object.keys(obj);" +
+                "    for (var k = 0; k < keys.length; k++) {" +
+                "      findPostsInObj(obj[keys[k]], out, seen, targetUid);" +
+                "    }" +
                 "  }" +
-                "  async function findUsername(dbg) {" +
-                "    try {" +
-                "      var r1 = await fetch('/api/v1/users/' + '" + userId + "' + '/info/', { method: 'GET', credentials: 'include', headers: headers });" +
-                "      dbg.push('INFO:' + r1.status);" +
-                "      if (r1.ok) { var d1 = await r1.json(); if (d1 && d1.user && d1.user.username) return d1.user.username; }" +
-                "    } catch(e) {}" +
-                "    try {" +
-                "      var r2 = await fetch('/api/v1/accounts/current_user/?edit=true', { method: 'GET', credentials: 'include', headers: headers });" +
-                "      dbg.push('CURR:' + r2.status);" +
-                "      if (r2.ok) { var d2 = await r2.json(); if (d2 && d2.user && d2.user.username) return d2.user.username; }" +
-                "    } catch(e) {}" +
+                "  function findUsernameFromDom() {" +
                 "    try {" +
                 "      var html = document.documentElement.innerHTML || '';" +
                 "      var m1 = html.match(/\"username\":\"([a-zA-Z0-9._]+)\"[^}]{0,120}\"id\":\"" + userId + "\"/);" +
@@ -345,31 +349,60 @@ public class InstagramLoginPlugin extends Plugin {
                 "  }" +
                 "  async function fetchPosts() {" +
                 "    var out = [];" +
+                "    var seen = {};" +
                 "    var dbg = [];" +
                 "    try {" +
                 "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
-                "      var uname = await findUsername(dbg);" +
+                "      var uname = findUsernameFromDom();" +
                 "      dbg.push('U:' + (uname || 'empty'));" +
                 "      if (uname) {" +
-                "        var rp = await fetch('/api/v1/users/web_profile_info/?username=' + encodeURIComponent(uname), { method: 'GET', credentials: 'include', headers: headers });" +
-                "        dbg.push('PROF:' + rp.status);" +
+                "        var rp = await fetch('/' + encodeURIComponent(uname) + '/', { method: 'GET', credentials: 'include' });" +
+                "        dbg.push('HTML:' + rp.status);" +
                 "        if (rp.ok) {" +
-                "          var dp = await rp.json();" +
-                "          var edges = dp && dp.data && dp.data.user && dp.data.user.edge_owner_to_timeline_media && dp.data.user.edge_owner_to_timeline_media.edges;" +
-                "          dbg.push('PROF_len:' + (edges ? edges.length : 'null'));" +
-                "          pushEdges(edges, out);" +
+                "          var htmlText = await rp.text();" +
+                "          var doc = new DOMParser().parseFromString(htmlText, 'text/html');" +
+                "          var scripts = doc.querySelectorAll('script[type=\"application/json\"]');" +
+                "          dbg.push('SCR:' + scripts.length);" +
+                "          scripts.forEach(function(sc) {" +
+                "            if (out.length >= 12) return;" +
+                "            var txt = sc.textContent || '';" +
+                "            if (txt.indexOf('like_count') !== -1 || txt.indexOf('edge_liked_by') !== -1 || txt.indexOf('timeline_media') !== -1) {" +
+                "              try { findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "'); } catch(e) {}" +
+                "            }" +
+                "          });" +
                 "        }" +
                 "        if (!out.length) {" +
-                "          var ru = await fetch('/api/v1/feed/user/' + encodeURIComponent(uname) + '/username/?count=12', { method: 'GET', credentials: 'include', headers: headers });" +
-                "          dbg.push('UFEED:' + ru.status);" +
-                "          if (ru.ok) {" +
-                "            var du = await ru.json();" +
-                "            dbg.push('UFEED_len:' + (du && du.items ? du.items.length : 'null'));" +
-                "            if (du && du.items && du.items.length) {" +
-                "              du.items.forEach(function(it) {" +
-                "                var cap = (it.caption && it.caption.text) ? String(it.caption.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
-                "                out.push({ code: it.code || '', likes: it.like_count || 0, comments: it.comment_count || 0, views: it.play_count || it.view_count || 0, isVideo: it.media_type === 2, caption: cap, takenAt: it.taken_at || 0 });" +
-                "              });" +
+                "          var origFetch = window.fetch;" +
+                "          window.fetch = async function() {" +
+                "            var resp = await origFetch.apply(this, arguments);" +
+                "            try {" +
+                "              var clone = resp.clone();" +
+                "              var txt = await clone.text();" +
+                "              if (txt && (txt.indexOf('like_count') !== -1 || txt.indexOf('edge_liked_by') !== -1)) {" +
+                "                findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "');" +
+                "              }" +
+                "            } catch(e) {}" +
+                "            return resp;" +
+                "          };" +
+                "          var origSend = XMLHttpRequest.prototype.send;" +
+                "          XMLHttpRequest.prototype.send = function() {" +
+                "            this.addEventListener('load', function() {" +
+                "              try {" +
+                "                var txt = this.responseText || '';" +
+                "                if (txt && (txt.indexOf('like_count') !== -1 || txt.indexOf('edge_liked_by') !== -1)) {" +
+                "                  findPostsInObj(JSON.parse(txt), out, seen, '" + userId + "');" +
+                "                }" +
+                "              } catch(e) {}" +
+                "            });" +
+                "            return origSend.apply(this, arguments);" +
+                "          };" +
+                "          var profLink = document.querySelector('a[href=\"/' + uname + '/\"]');" +
+                "          dbg.push('LINK:' + (profLink ? 'yes' : 'no'));" +
+                "          if (profLink) {" +
+                "            profLink.click();" +
+                "            for (var w = 0; w < 10; w++) {" +
+                "              await sleep(600);" +
+                "              if (out.length > 0) break;" +
                 "            }" +
                 "          }" +
                 "        }" +
