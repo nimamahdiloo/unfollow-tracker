@@ -321,48 +321,56 @@ public class InstagramLoginPlugin extends Plugin {
                 "      });" +
                 "    });" +
                 "  }" +
+                "  async function findUsername(dbg) {" +
+                "    try {" +
+                "      var r1 = await fetch('/api/v1/users/' + '" + userId + "' + '/info/', { method: 'GET', credentials: 'include', headers: headers });" +
+                "      dbg.push('INFO:' + r1.status);" +
+                "      if (r1.ok) { var d1 = await r1.json(); if (d1 && d1.user && d1.user.username) return d1.user.username; }" +
+                "    } catch(e) {}" +
+                "    try {" +
+                "      var r2 = await fetch('/api/v1/accounts/current_user/?edit=true', { method: 'GET', credentials: 'include', headers: headers });" +
+                "      dbg.push('CURR:' + r2.status);" +
+                "      if (r2.ok) { var d2 = await r2.json(); if (d2 && d2.user && d2.user.username) return d2.user.username; }" +
+                "    } catch(e) {}" +
+                "    try {" +
+                "      var html = document.documentElement.innerHTML || '';" +
+                "      var m1 = html.match(/\"username\":\"([a-zA-Z0-9._]+)\"[^}]{0,120}\"id\":\"" + userId + "\"/);" +
+                "      if (m1 && m1[1]) return m1[1];" +
+                "      var m2 = html.match(/\"id\":\"" + userId + "\"[^}]{0,120}\"username\":\"([a-zA-Z0-9._]+)\"/);" +
+                "      if (m2 && m2[1]) return m2[1];" +
+                "      var m3 = html.match(/\"viewer\":\\{[^}]{0,200}\"username\":\"([a-zA-Z0-9._]+)\"/);" +
+                "      if (m3 && m3[1]) return m3[1];" +
+                "    } catch(e) {}" +
+                "    return '';" +
+                "  }" +
                 "  async function fetchPosts() {" +
                 "    var out = [];" +
                 "    var dbg = [];" +
                 "    try {" +
                 "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
-                "      var vars = encodeURIComponent(JSON.stringify({ id: '" + userId + "', first: 12 }));" +
-                "      var rg = await fetch('/graphql/query/?query_hash=69cba40317214236af40e7efa697781d&variables=' + vars, { method: 'GET', credentials: 'include', headers: headers });" +
-                "      dbg.push('GQL:' + rg.status);" +
-                "      if (rg.ok) {" +
-                "        var dg = await rg.json();" +
-                "        var edges = dg && dg.data && dg.data.user && dg.data.user.edge_owner_to_timeline_media && dg.data.user.edge_owner_to_timeline_media.edges;" +
-                "        dbg.push('GQL_len:' + (edges ? edges.length : 'null'));" +
-                "        pushEdges(edges, out);" +
-                "      }" +
-                "      if (!out.length) {" +
-                "        var r3 = await fetch('/api/v1/feed/user/' + '" + userId + "' + '/?count=12', { method: 'GET', credentials: 'include', headers: headers });" +
-                "        dbg.push('FEED_ID:' + r3.status);" +
-                "        if (r3.ok) {" +
-                "          var d3 = await r3.json();" +
-                "          dbg.push('FEED_len:' + (d3 && d3.items ? d3.items.length : 'null'));" +
-                "          if (d3 && d3.items && d3.items.length) {" +
-                "            d3.items.forEach(function(it) {" +
-                "              var cap = (it.caption && it.caption.text) ? String(it.caption.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
-                "              out.push({ code: it.code || '', likes: it.like_count || 0, comments: it.comment_count || 0, views: it.play_count || it.view_count || 0, isVideo: it.media_type === 2, caption: cap, takenAt: it.taken_at || 0 });" +
-                "            });" +
-                "          }" +
+                "      var uname = await findUsername(dbg);" +
+                "      dbg.push('U:' + (uname || 'empty'));" +
+                "      if (uname) {" +
+                "        var rp = await fetch('/api/v1/users/web_profile_info/?username=' + encodeURIComponent(uname), { method: 'GET', credentials: 'include', headers: headers });" +
+                "        dbg.push('PROF:' + rp.status);" +
+                "        if (rp.ok) {" +
+                "          var dp = await rp.json();" +
+                "          var edges = dp && dp.data && dp.data.user && dp.data.user.edge_owner_to_timeline_media && dp.data.user.edge_owner_to_timeline_media.edges;" +
+                "          dbg.push('PROF_len:' + (edges ? edges.length : 'null'));" +
+                "          pushEdges(edges, out);" +
                 "        }" +
-                "      }" +
-                "      if (!out.length) {" +
-                "        var rf = await fetch('/api/v1/accounts/edit/web_form_data/', { method: 'GET', credentials: 'include', headers: headers });" +
-                "        dbg.push('FORM:' + rf.status);" +
-                "        var uname = '';" +
-                "        if (rf.ok) { var df = await rf.json(); uname = (df && df.form_data && df.form_data.username) || ''; }" +
-                "        dbg.push('U:' + (uname || 'empty'));" +
-                "        if (uname) {" +
-                "          var r2 = await fetch('/api/v1/users/web_profile_info/?username=' + encodeURIComponent(uname), { method: 'GET', credentials: 'include', headers: headers });" +
-                "          dbg.push('PROF:' + r2.status);" +
-                "          if (r2.ok) {" +
-                "            var d2 = await r2.json();" +
-                "            var edges2 = d2 && d2.data && d2.data.user && d2.data.user.edge_owner_to_timeline_media && d2.data.user.edge_owner_to_timeline_media.edges;" +
-                "            dbg.push('PROF_len:' + (edges2 ? edges2.length : 'null'));" +
-                "            pushEdges(edges2, out);" +
+                "        if (!out.length) {" +
+                "          var ru = await fetch('/api/v1/feed/user/' + encodeURIComponent(uname) + '/username/?count=12', { method: 'GET', credentials: 'include', headers: headers });" +
+                "          dbg.push('UFEED:' + ru.status);" +
+                "          if (ru.ok) {" +
+                "            var du = await ru.json();" +
+                "            dbg.push('UFEED_len:' + (du && du.items ? du.items.length : 'null'));" +
+                "            if (du && du.items && du.items.length) {" +
+                "              du.items.forEach(function(it) {" +
+                "                var cap = (it.caption && it.caption.text) ? String(it.caption.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
+                "                out.push({ code: it.code || '', likes: it.like_count || 0, comments: it.comment_count || 0, views: it.play_count || it.view_count || 0, isVideo: it.media_type === 2, caption: cap, takenAt: it.taken_at || 0 });" +
+                "              });" +
+                "            }" +
                 "          }" +
                 "        }" +
                 "      }" +
