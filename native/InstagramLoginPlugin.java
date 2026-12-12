@@ -231,6 +231,7 @@ public class InstagramLoginPlugin extends Plugin {
                         jp.put("isVideo", p.optBoolean("isVideo", false));
                         jp.put("caption", p.optString("caption", ""));
                         jp.put("takenAt", p.optLong("takenAt", 0));
+                        jp.put("thumb", p.optString("thumb", ""));
                         jsPosts.put(jp);
                     }
                 }
@@ -318,6 +319,12 @@ public class InstagramLoginPlugin extends Plugin {
                 "        var cap = '';" +
                 "        if (obj.caption && obj.caption.text) cap = String(obj.caption.text);" +
                 "        else if (obj.edge_media_to_caption && obj.edge_media_to_caption.edges && obj.edge_media_to_caption.edges[0] && obj.edge_media_to_caption.edges[0].node) cap = String(obj.edge_media_to_caption.edges[0].node.text || '');" +
+                "        var thumb = '';" +
+                "        if (obj.image_versions2 && obj.image_versions2.candidates && obj.image_versions2.candidates.length) thumb = obj.image_versions2.candidates[0].url || '';" +
+                "        else if (obj.carousel_media && obj.carousel_media[0] && obj.carousel_media[0].image_versions2 && obj.carousel_media[0].image_versions2.candidates && obj.carousel_media[0].image_versions2.candidates.length) thumb = obj.carousel_media[0].image_versions2.candidates[0].url || '';" +
+                "        else if (obj.thumbnail_src) thumb = obj.thumbnail_src;" +
+                "        else if (obj.display_url) thumb = obj.display_url;" +
+                "        else if (obj.display_uri) thumb = obj.display_uri;" +
                 "        out.push({" +
                 "          code: code," +
                 "          likes: (typeof obj.like_count === 'number') ? obj.like_count : ((obj.edge_liked_by && obj.edge_liked_by.count) || (obj.edge_media_preview_like && obj.edge_media_preview_like.count) || 0)," +
@@ -325,7 +332,8 @@ public class InstagramLoginPlugin extends Plugin {
                 "          views: obj.play_count || obj.view_count || obj.video_view_count || 0," +
                 "          isVideo: (obj.media_type === 2) || !!obj.is_video," +
                 "          caption: cap.replace(/\\s+/g, ' ').slice(0, 65)," +
-                "          takenAt: obj.taken_at || obj.taken_at_timestamp || 0" +
+                "          takenAt: obj.taken_at || obj.taken_at_timestamp || 0," +
+                "          thumb: thumb" +
                 "        });" +
                 "      }" +
                 "      return;" +
@@ -350,19 +358,15 @@ public class InstagramLoginPlugin extends Plugin {
                 "  async function fetchPosts() {" +
                 "    var out = [];" +
                 "    var seen = {};" +
-                "    var dbg = [];" +
                 "    try {" +
                 "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
                 "      var uname = findUsernameFromDom();" +
-                "      dbg.push('U:' + (uname || 'empty'));" +
                 "      if (uname) {" +
                 "        var rp = await fetch('/' + encodeURIComponent(uname) + '/', { method: 'GET', credentials: 'include' });" +
-                "        dbg.push('HTML:' + rp.status);" +
                 "        if (rp.ok) {" +
                 "          var htmlText = await rp.text();" +
                 "          var doc = new DOMParser().parseFromString(htmlText, 'text/html');" +
                 "          var scripts = doc.querySelectorAll('script[type=\"application/json\"]');" +
-                "          dbg.push('SCR:' + scripts.length);" +
                 "          scripts.forEach(function(sc) {" +
                 "            if (out.length >= 12) return;" +
                 "            var txt = sc.textContent || '';" +
@@ -397,7 +401,6 @@ public class InstagramLoginPlugin extends Plugin {
                 "            return origSend.apply(this, arguments);" +
                 "          };" +
                 "          var profLink = document.querySelector('a[href=\"/' + uname + '/\"]');" +
-                "          dbg.push('LINK:' + (profLink ? 'yes' : 'no'));" +
                 "          if (profLink) {" +
                 "            profLink.click();" +
                 "            for (var w = 0; w < 10; w++) {" +
@@ -407,10 +410,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "          }" +
                 "        }" +
                 "      }" +
-                "    } catch(e) { dbg.push('ERR:' + (e && e.message ? e.message : String(e))); }" +
-                "    if (!out.length) {" +
-                "      out.push({ code: '', likes: 0, comments: 0, views: 0, isVideo: false, caption: 'DEBUG => ' + dbg.join(' | '), takenAt: 0 });" +
-                "    }" +
+                "    } catch(e) {}" +
                 "    return out;" +
                 "  }" +
                 "  report('در حال اتصال در پس‌زمینه...');" +
