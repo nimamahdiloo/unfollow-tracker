@@ -26,6 +26,7 @@
     .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     .btn { width: 100%; padding: 13px; border-radius: 12px; border: none; font-size: 0.95rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
     .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-login { background: #e11d48; color: #ffffff; }
     .btn-secondary { background: var(--card-light); color: var(--text); }
     .btn-outline { background: transparent; border: 1px solid var(--card-light); color: var(--muted); }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -64,12 +65,15 @@
     <!-- Onboarding -->
     <div id="onboardingView" class="card">
       <p id="welcomeText" style="color: var(--muted); font-size: 0.9rem; margin-top: 0;">
-        برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید یا با داده‌های نمونه (دمو) تست کنید.
+        برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید، با اکانت خود وارد شوید یا با داده‌های نمونه تست کنید.
       </p>
       <label class="btn btn-primary">
         <span id="uploadLabel">📁 آپلود فایل ZIP اینستاگرام (روش امن)</span>
         <input type="file" accept=".zip" onchange="handleZipUpload(event)" hidden />
       </label>
+      <button class="btn btn-login" onclick="startInstagramLogin()" id="loginBtn">
+        🔐 ورود خودکار با اینستاگرام (WebView)
+      </button>
       <button class="btn btn-secondary" onclick="loadDemoData()" id="demoBtn">▶ مشاهده با داده‌های نمونه (دمو)</button>
       <div id="statusMsg" class="status-text"></div>
     </div>
@@ -133,7 +137,7 @@
             <li>روی Download your information بزنید و فقط Followers and following را انتخاب کنید.</li>
             <li>فرمت را حتماً روی <b>JSON</b> بگذارید و فایل ZIP را اینجا آپلود کنید.</li>
           </ol>
-          <button class="btn btn-primary" onclick="resetApp()" data-i18n="uploadNew">بارگذاری فایل ZIP جدید</button>
+          <button class="btn btn-primary" onclick="resetApp()" data-i18n="uploadNew">بازگشت به صفحه شروع</button>
         </div>
       </div>
     </div>
@@ -157,28 +161,32 @@
     const i18n = {
       fa: {
         appTitle: 'آنفالو یاب هوشمند', langBtn: 'EN',
-        welcomeText: 'برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید یا با داده‌های نمونه (دمو) تست کنید.',
-        uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (روش امن)', demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
+        welcomeText: 'برای شروع، فایل ZIP خروجی اینستاگرام را آپلود کنید، با اکانت خود وارد شوید یا با داده‌های نمونه تست کنید.',
+        uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (روش امن)',
+        loginBtn: '🔐 ورود خودکار با اینستاگرام (WebView)',
+        demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
         followers: 'فالوورها', following: 'فالوینگ‌ها', notBack: 'فالوت نکردند',
         healthTitle: 'نمره سلامت پیج', healthDesc: 'بر اساس نسبت فالوور، ریزش و تعامل',
         newUnfollowersTitle: 'آنفالورهای جدید (نسبت به اسکن قبل)',
         tabNotBack: 'فالوت نکردند', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
         exportCsv: '⬇ دانلود خروجی CSV', topEngagers: '🔥 طرفداران برتر (بیشترین تعامل)',
         ghostFollowers: '👻 فالوورهای روح (کمترین تعامل)', guideTitle: 'راهنمای دریافت فایل ZIP از اینستاگرام',
-        uploadNew: 'بارگذاری فایل ZIP جدید', navDash: 'داشبورد', navRel: 'روابط', navEng: 'تعاملات', navGuide: 'راهنما',
+        uploadNew: 'بازگشت به صفحه شروع', navDash: 'داشبورد', navRel: 'روابط', navEng: 'تعاملات', navGuide: 'راهنما',
         searchPh: 'جستجوی نام کاربری...', view: 'مشاهده', empty: 'موردی یافت نشد.'
       },
       en: {
         appTitle: 'UnfollowTracker', langBtn: 'FA',
-        welcomeText: 'Upload your Instagram data ZIP file (JSON format) or try Demo Data to explore.',
-        uploadLabel: '📁 Upload Instagram ZIP (Safe Mode)', demoBtn: '▶ Try Demo Data',
+        welcomeText: 'Upload your Instagram data ZIP file (JSON), log in with Instagram, or try Demo Data.',
+        uploadLabel: '📁 Upload Instagram ZIP (Safe Mode)',
+        loginBtn: '🔐 Auto Login with Instagram (WebView)',
+        demoBtn: '▶ Try Demo Data',
         followers: 'Followers', following: 'Following', notBack: 'Not Back',
         healthTitle: 'Page Health Score', healthDesc: 'Based on ratio, churn & engagement',
         newUnfollowersTitle: 'New Unfollowers (Since last scan)',
         tabNotBack: 'Not Back', tabFans: 'Fans', tabMutuals: 'Mutuals', tabWhitelist: 'Whitelist',
         exportCsv: '⬇ Export CSV', topEngagers: '🔥 Top Engagers',
         ghostFollowers: '👻 Ghost Followers', guideTitle: 'How to download Instagram ZIP',
-        uploadNew: 'Upload New ZIP File', navDash: 'Dashboard', navRel: 'Relations', navEng: 'Engagement', navGuide: 'Guide',
+        uploadNew: 'Back to Start Screen', navDash: 'Dashboard', navRel: 'Relations', navEng: 'Engagement', navGuide: 'Guide',
         searchPh: 'Search username...', view: 'View', empty: 'No items found.'
       }
     };
@@ -192,6 +200,7 @@
       document.getElementById('langBtn').innerText = t.langBtn;
       document.getElementById('welcomeText').innerText = t.welcomeText;
       document.getElementById('uploadLabel').innerText = t.uploadLabel;
+      document.getElementById('loginBtn').innerText = t.loginBtn;
       document.getElementById('demoBtn').innerText = t.demoBtn;
       document.getElementById('searchInput').placeholder = t.searchPh;
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -334,6 +343,58 @@
       document.getElementById('onboardingView').classList.remove('hidden');
       document.getElementById('statusMsg').innerText = '';
     }
-  </script>
-</body>
-</html>
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    async function fetchIgList(userId, type, cookie, csrfToken) {
+      let users = [];
+      let nextMaxId = '';
+      let page = 0;
+      const maxPages = 15;
+
+      while (page < maxPages) {
+        const url = `https://www.instagram.com/api/v1/friendships/${userId}/${type}/?count=50` + (nextMaxId ? `&max_id=${nextMaxId}` : '');
+        const res = await Capacitor.Plugins.CapacitorHttp.get({
+          url,
+          headers: {
+            'Cookie': cookie,
+            'X-IG-App-ID': '936619743392459',
+            'X-CSRFToken': csrfToken,
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
+          }
+        });
+
+        const data = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+        if (!data || !data.users) break;
+
+        data.users.forEach(u => { if (u.username) users.push(u.username); });
+        nextMaxId = data.next_max_id;
+        page++;
+
+        document.getElementById('statusMsg').innerText =
+          lang === 'fa'
+            ? `در حال دریافت ${type === 'followers' ? 'فالوورها' : 'فالوینگ‌ها'}... (${users.length} نفر)`
+            : `Fetching ${type}... (${users.length} users)`;
+
+        if (!nextMaxId) break;
+        await sleep(1800);
+      }
+      return [...new Set(users)];
+    }
+
+    async function startInstagramLogin() {
+      if (!window.Capacitor || !Capacitor.Plugins.InstagramLogin) {
+        alert(lang === 'fa' ? 'این قابلیت فقط داخل اپلیکیشن اندروید فعال است.' : 'Available only inside the Android app.');
+        return;
+      }
+      try {
+        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال باز کردن صفحه ورود اینستاگرام...' : 'Opening Instagram login...';
+        const auth = await Capacitor.Plugins.InstagramLogin.openLogin();
+        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود موفق! در حال دریافت لیست‌ها...' : 'Logged in! Fetching lists...';
+
+        const f1 = await fetchIgList(auth.ds_user_id, 'followers', auth.cookie, auth.csrftoken);
+        await sleep(2000);
+        const f2 = await fetchIgList(auth.ds_user_id, 'following', auth.cookie, auth.csrftoken);
+
+        processData(f1, f2);
+      } catch (err) {
