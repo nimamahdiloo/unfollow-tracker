@@ -312,17 +312,19 @@ public class InstagramLoginPlugin extends Plugin {
                 "  }" +
                 "  async function fetchPendingRequests() {" +
                 "    var pending = [];" +
+                "    var dbg = [];" +
                 "    try {" +
                 "      report('در حال بررسی درخواست‌های فالو معلق...');" +
                 "      var cursor = '';" +
                 "      for (var p = 0; p < 8; p++) {" +
                 "        var url = '/accounts/access_tool/current_follow_requests?__a=1&__d=dis' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');" +
                 "        var res = await fetch(url, { method: 'GET', credentials: 'include', headers: headers });" +
+                "        if (p === 0) dbg.push('A1:' + res.status);" +
                 "        if (!res.ok) break;" +
                 "        var txt = await res.text();" +
                 "        var d = null;" +
                 "        try { d = JSON.parse(txt); } catch(e) {}" +
-                "        if (!d || !d.data || !d.data.data) break;" +
+                "        if (!d || !d.data || !d.data.data) { if (p === 0) dbg.push('A1_NODATA'); break; }" +
                 "        d.data.data.forEach(function(it) {" +
                 "          if (it && it.text) pending.push(String(it.text).trim().toLowerCase());" +
                 "        });" +
@@ -331,7 +333,18 @@ public class InstagramLoginPlugin extends Plugin {
                 "        await sleep(randDelay(1000, 1800));" +
                 "      }" +
                 "      if (!pending.length) {" +
+                "        var r2 = await fetch('/api/v1/web/accounts/access_tool/current_follow_requests/', { method: 'GET', credentials: 'include', headers: headers });" +
+                "        dbg.push('WEB:' + r2.status);" +
+                "        if (r2.ok) {" +
+                "          var d2 = await r2.json();" +
+                "          var arr2 = (d2 && d2.data && d2.data.data) || (d2 && d2.data) || [];" +
+                "          if (Array.isArray(arr2)) arr2.forEach(function(it){ if (it && it.text) pending.push(String(it.text).trim().toLowerCase()); });" +
+                "        }" +
+                "      }" +
+                "      if (!pending.length) {" +
                 "        var rh = await fetch('/accounts/access_tool/current_follow_requests/', { method: 'GET', credentials: 'include' });" +
+                "        dbg.push('HTML:' + rh.status);" +
+                "        if (rh.url && rh.url.indexOf('current_follow_requests') === -1) dbg.push('REDIR:' + rh.url.slice(0, 35));" +
                 "        if (rh.ok) {" +
                 "          var html = await rh.text();" +
                 "          var re = /\"text\":\"([a-zA-Z0-9._]+)\"/g;" +
@@ -341,8 +354,10 @@ public class InstagramLoginPlugin extends Plugin {
                 "          }" +
                 "        }" +
                 "      }" +
-                "    } catch(e) {}" +
-                "    return Array.from(new Set(pending));" +
+                "    } catch(e) { dbg.push('ERR'); }" +
+                "    var uniq = Array.from(new Set(pending));" +
+                "    if (!uniq.length) uniq.push('DEBUG_' + dbg.join('_'));" +
+                "    return uniq;" +
                 "  }" +
                 "  function findPostsInObj(obj, out, seen, targetUid) {" +
                 "    if (!obj || typeof obj !== 'object' || out.length >= 12) return;" +
