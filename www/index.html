@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="./jszip.min.js"></script>
   <style>
     :root {
       --bg: #090d16;
@@ -54,11 +54,14 @@
     }
     .top-bar h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; }
     .brand-sub { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 1px; }
-    .lang-btn {
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .lang-btn, .refresh-btn {
       background: var(--card); color: var(--text); border: 1px solid var(--card-border);
-      padding: 7px 13px; border-radius: 12px; font-size: 0.78rem; cursor: pointer;
-      font-weight: 700; backdrop-filter: blur(10px);
+      padding: 7px 12px; border-radius: 12px; font-size: 0.78rem; cursor: pointer;
+      font-weight: 700; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 5px;
     }
+    .refresh-btn { border-color: rgba(56, 189, 248, 0.35); color: var(--primary); }
+    .refresh-btn:active { transform: scale(0.95); }
 
     .card {
       background: var(--card); border: 1px solid var(--card-border);
@@ -67,6 +70,7 @@
     }
     .card-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; display: block; }
     .card-sub { font-size: 0.76rem; color: var(--muted); margin: 0; }
+    .last-sync { text-align: center; font-size: 0.74rem; color: var(--muted); margin: -6px 0 12px; }
 
     .hero-badge {
       display: inline-block; padding: 5px 12px; border-radius: 999px;
@@ -84,22 +88,10 @@
       margin-bottom: 10px; transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--blue-grad); color: #ffffff;
-      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
-    }
-    .btn-login {
-      background: var(--ig-grad); color: #ffffff;
-      box-shadow: 0 8px 20px rgba(220, 39, 67, 0.28);
-    }
-    .btn-secondary {
-      background: var(--card-light); color: var(--text);
-      border: 1px solid var(--card-border);
-    }
-    .btn-outline {
-      background: transparent; border: 1px dashed rgba(148, 163, 184, 0.35);
-      color: var(--primary); padding: 10px; font-size: 0.82rem;
-    }
+    .btn-primary { background: var(--blue-grad); color: #ffffff; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25); }
+    .btn-login { background: var(--ig-grad); color: #ffffff; box-shadow: 0 8px 20px rgba(220, 39, 67, 0.28); }
+    .btn-secondary { background: var(--card-light); color: var(--text); border: 1px solid var(--card-border); }
+    .btn-outline { background: transparent; border: 1px dashed rgba(148, 163, 184, 0.35); color: var(--primary); padding: 10px; font-size: 0.82rem; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-box {
@@ -116,40 +108,20 @@
     .ring-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
     .ring-wrap svg { transform: rotate(-90deg); width: 76px; height: 76px; }
     .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.15); stroke-width: 7; }
-    .ring-fg {
-      fill: none; stroke: var(--success); stroke-width: 7;
-      stroke-linecap: round; transition: stroke-dashoffset 0.6s ease;
-    }
-    .ring-val {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem; font-weight: 800; color: var(--text);
-    }
+    .ring-fg { fill: none; stroke: var(--success); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+    .ring-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: var(--text); }
 
-    .chart-bars {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      height: 110px; gap: 8px; margin-top: 16px; padding: 0 4px;
-    }
+    .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; height: 110px; gap: 8px; margin-top: 16px; padding: 0 4px; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-    .bar-fill {
-      width: 100%; max-width: 26px; border-radius: 8px 8px 4px 4px;
-      background: var(--blue-grad); opacity: 0.85; transition: height 0.5s ease;
-    }
+    .bar-fill { width: 100%; max-width: 26px; border-radius: 8px 8px 4px 4px; background: var(--blue-grad); opacity: 0.85; transition: height 0.5s ease; }
     .bar-col.today .bar-fill { background: var(--ig-grad); opacity: 1; }
     .bar-label { font-size: 0.66rem; color: var(--muted); }
 
     .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      white-space: nowrap; background: var(--card); color: var(--muted);
-      border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 12px;
-      font-size: 0.78rem; font-weight: 600; cursor: pointer;
-    }
+    .tab-btn { white-space: nowrap; background: var(--card); color: var(--muted); border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: var(--blue-grad); color: #ffffff; border-color: transparent; }
-    .search-input {
-      width: 100%; background: var(--card); border: 1px solid var(--card-border);
-      color: var(--text); padding: 12px 14px; border-radius: 14px;
-      margin-bottom: 12px; outline: none; font-size: 0.85rem;
-    }
+    .search-input { width: 100%; background: var(--card); border: 1px solid var(--card-border); color: var(--text); padding: 12px 14px; border-radius: 14px; margin-bottom: 12px; outline: none; font-size: 0.85rem; }
     .search-input:focus { border-color: var(--primary); }
 
     .user-item {
@@ -171,11 +143,7 @@
     }
     .badge { font-size: 0.7rem; color: var(--muted); }
     .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .mini-btn {
-      background: var(--card-light); color: var(--text); border: 1px solid var(--card-border);
-      padding: 7px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 600;
-      cursor: pointer; text-decoration: none;
-    }
+    .mini-btn { background: var(--card-light); color: var(--text); border: 1px solid var(--card-border); padding: 7px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 600; cursor: pointer; text-decoration: none; }
 
     .bottom-nav {
       position: fixed; bottom: 12px; left: 14px; right: 14px; max-width: 452px; margin: 0 auto;
@@ -184,11 +152,7 @@
       padding: 10px 6px; z-index: 100; backdrop-filter: blur(18px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .nav-item {
-      background: none; border: none; color: var(--muted); font-size: 0.72rem;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer; padding: 4px 10px; border-radius: 12px; font-weight: 600;
-    }
+    .nav-item { background: none; border: none; color: var(--muted); font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
     .nav-item span:first-child { font-size: 1.15rem; }
     .nav-item.active { color: var(--primary); background: rgba(56, 189, 248, 0.12); }
 
@@ -209,7 +173,10 @@
           <span class="brand-sub" id="appSub">تحلیلگر امن و دقیق اینستاگرام</span>
         </div>
       </div>
-      <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      <div class="top-actions">
+        <button class="refresh-btn hidden" onclick="startInstagramLogin()" id="refreshBtn" title="بروزرسانی">🔄</button>
+        <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      </div>
     </div>
 
     <div id="onboardingView" class="card">
@@ -231,6 +198,7 @@
     </div>
 
     <div id="mainApp" class="hidden">
+      <div id="lastSyncText" class="last-sync"></div>
       <div id="sec-dashboard">
         <div class="stats-grid">
           <div class="stat-box"><span data-i18n="followers">فالوورها</span><strong id="statFollowers" class="accent-text">0</strong></div>
@@ -321,6 +289,7 @@
     var followers = [];
     var following = [];
     var newUnfollowers = [];
+    var lastSync = '';
     var whitelist = [];
     try { whitelist = JSON.parse(localStorage.getItem('whitelist') || '[]'); } catch(e) {}
     var currentRelTab = 'notBack';
@@ -352,6 +321,7 @@
         ghostFollowers: '👻 فالوورهای روح (کم‌تعامل)', guideTitle: '📖 راهنمای دریافت فایل ZIP از اینستاگرام',
         uploadNew: 'آپلود فایل جدید / بازگشت به شروع', navDash: 'داشبورد', navRel: 'روابط', navEng: 'تعاملات', navGuide: 'راهنما',
         searchPh: 'جستجوی نام کاربری...', view: 'پروفایل', empty: 'موردی یافت نشد.',
+        lastSyncPrefix: 'آخرین بروزرسانی: ',
         days: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
       },
       en: {
@@ -372,6 +342,7 @@
         ghostFollowers: '👻 Ghost Followers', guideTitle: '📖 How to download Instagram ZIP',
         uploadNew: 'Upload New File / Start Screen', navDash: 'Dashboard', navRel: 'Relations', navEng: 'Engagement', navGuide: 'Guide',
         searchPh: 'Search username...', view: 'Profile', empty: 'No items found.',
+        lastSyncPrefix: 'Last sync: ',
         days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       }
     };
@@ -424,7 +395,7 @@
       if (!file) return;
       document.getElementById('errorBox').innerText = '';
       if (typeof JSZip === 'undefined') {
-        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'برای خواندن ZIP اینترنت (یا فیلترشکن) را وصل کنید.' : 'Internet needed to load ZIP reader.';
+        document.getElementById('statusMsg').innerText = lang === 'fa' ? 'کتابخانه ZIP بارگذاری نشد.' : 'ZIP library not loaded.';
         return;
       }
       document.getElementById('statusMsg').innerText = lang === 'fa' ? 'در حال تحلیل فایل...' : 'Analyzing ZIP...';
@@ -448,7 +419,7 @@
           document.getElementById('statusMsg').innerText = lang === 'fa' ? 'فایل JSON معتبر پیدا نشد.' : 'No valid JSON found.';
           return;
         }
-        processData(f1, f2);
+        processData(f1, f2, true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'خطا در خواندن فایل ZIP.' : 'Error reading ZIP file.';
       }
@@ -457,24 +428,49 @@
     function loadDemoData() {
       var demoF1 = ['ali_rezaei', 'sara.art', 'mohammad_dev', 'nima_studio', 'parisa_99', 'mina_design', 'kian_music'];
       var demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
-      processData(demoF1, demoF2);
+      processData(demoF1, demoF2, false);
       newUnfollowers = ['old_friend_1', 'ex_colleague'];
       renderAll();
     }
 
-    function processData(newF1, newF2) {
+    function processData(newF1, newF2, saveToStorage) {
       var cleanF1 = Array.from(new Set((newF1 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanF2 = Array.from(new Set((newF2 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
-      var prev = [];
-      try { prev = JSON.parse(localStorage.getItem('last_followers') || '[]'); } catch(e) {}
-      if (prev.length) newUnfollowers = prev.filter(function(u) { return cleanF1.indexOf(u) === -1; });
-      try { localStorage.setItem('last_followers', JSON.stringify(cleanF1)); } catch(e) {}
+
+      if (saveToStorage) {
+        var prev = [];
+        try { prev = JSON.parse(localStorage.getItem('last_followers') || '[]'); } catch(e) {}
+        if (prev.length) {
+          newUnfollowers = prev.filter(function(u) { return cleanF1.indexOf(u) === -1; });
+        }
+        lastSync = new Date().toLocaleString('fa-IR', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
+        try {
+          localStorage.setItem('last_followers', JSON.stringify(cleanF1));
+          localStorage.setItem('last_following', JSON.stringify(cleanF2));
+          localStorage.setItem('last_unfollowers', JSON.stringify(newUnfollowers));
+          localStorage.setItem('last_sync', lastSync);
+        } catch(e) {}
+      }
+
       followers = cleanF1;
       following = cleanF2;
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('refreshBtn').classList.remove('hidden');
       renderAll();
+    }
+
+    function loadSavedScan() {
+      try {
+        var savedF1 = JSON.parse(localStorage.getItem('last_followers') || '[]');
+        var savedF2 = JSON.parse(localStorage.getItem('last_following') || '[]');
+        if (savedF1.length || savedF2.length) {
+          newUnfollowers = JSON.parse(localStorage.getItem('last_unfollowers') || '[]');
+          lastSync = localStorage.getItem('last_sync') || '';
+          processData(savedF1, savedF2, false);
+        }
+      } catch(e) {}
     }
 
     function toggleWhitelist(u) {
@@ -509,6 +505,9 @@
     }
 
     function renderAll() {
+      var syncEl = document.getElementById('lastSyncText');
+      syncEl.innerText = lastSync ? (i18n[lang].lastSyncPrefix + lastSync) : '';
+
       var notBack = getListByTab('notBack');
       document.getElementById('statFollowers').innerText = followers.length;
       document.getElementById('statFollowing').innerText = following.length;
@@ -586,6 +585,7 @@
     function resetApp() {
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('refreshBtn').classList.add('hidden');
       document.getElementById('onboardingView').classList.remove('hidden');
       document.getElementById('statusMsg').innerText = '';
     }
@@ -606,12 +606,14 @@
         if (!f1.length && !f2.length) {
           throw new Error(lang === 'fa' ? 'لیستی دریافت نشد.' : 'No lists received.');
         }
-        processData(f1, f2);
+        processData(f1, f2, true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود لغو شد یا خطایی رخ داد.' : 'Login cancelled or failed.';
         document.getElementById('errorBox').innerText = err && err.message ? err.message : String(err);
       }
     }
+
+    window.addEventListener('DOMContentLoaded', loadSavedScan);
   </script>
 </body>
 </html>
