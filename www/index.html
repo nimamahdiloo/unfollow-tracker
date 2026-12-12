@@ -166,12 +166,13 @@
     .badge { font-size: 0.7rem; color: var(--muted); }
     .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .mini-btn { background: var(--card-light); color: var(--text); border: 1px solid var(--card-border); padding: 7px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .mini-btn-accent { background: rgba(56, 189, 248, 0.16); color: var(--primary); border-color: rgba(56, 189, 248, 0.35); }
 
     .post-card {
       background: rgba(15, 23, 42, 0.62); border: 1px solid var(--card-border);
       border-radius: 16px; padding: 14px; margin-bottom: 11px;
     }
-    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .post-type {
       font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.14); color: var(--primary);
@@ -196,6 +197,35 @@
       background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.24);
       padding: 12px; border-radius: 14px; font-size: 0.82rem; line-height: 1.75; color: #e0f2fe; margin-top: 10px;
     }
+    .pro-badge {
+      display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; background: rgba(16, 185, 129, 0.15); color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 8px;
+    }
+
+    /* Post Detail Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px); z-index: 300;
+      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
+      background: #0f172a; border: 1px solid var(--card-border);
+      border-radius: 22px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 0.96rem; font-weight: 800; margin: 0; }
+    .close-btn {
+      background: var(--card-light); color: var(--text); border: none;
+      width: 32px; height: 32px; border-radius: 10px; font-size: 1rem; cursor: pointer;
+    }
+    .analysis-item {
+      background: rgba(30, 41, 59, 0.65); border: 1px solid var(--card-border);
+      border-radius: 13px; padding: 11px 13px; margin-bottom: 9px;
+      font-size: 0.8rem; line-height: 1.7; color: #e2e8f0;
+    }
+    .analysis-item b { color: var(--primary); }
 
     .bottom-nav {
       position: fixed; bottom: 12px; left: 14px; right: 14px; max-width: 452px; margin: 0 auto;
@@ -305,6 +335,7 @@
 
       <div id="sec-engagement" class="hidden">
         <div class="card">
+          <div id="proAccountBadge"></div>
           <strong class="card-title" data-i18n="contentTitle">⚡ تحلیل محتوا به زبان ساده</strong>
           <p class="card-sub" data-i18n="contentSub">خلاصه عملکرد ۱۲ پست و ریلز اخیر پیج شما بدون نمودارهای پیچیده</p>
           <div id="contentSummary"></div>
@@ -331,6 +362,17 @@
     </div>
   </div>
 
+  <!-- Post Detail Modal (for Business/Creator accounts) -->
+  <div id="postDetailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePostDetail()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalPostTitle">📊 تحلیل تخصصی پست</h3>
+        <button class="close-btn" onclick="closePostDetail()">✕</button>
+      </div>
+      <div id="modalPostBody"></div>
+    </div>
+  </div>
+
   <nav id="bottomNav" class="bottom-nav hidden">
     <button class="nav-item active" onclick="switchNav('dashboard', this)"><span>📊</span><span data-i18n="navDash">داشبورد</span></button>
     <button class="nav-item" onclick="switchNav('relations', this)"><span>👥</span><span data-i18n="navRel">روابط</span></button>
@@ -349,6 +391,7 @@
     var following = [];
     var posts = [];
     var pendingRequests = [];
+    var isProfessional = false;
     var newUnfollowers = [];
     var lastSync = '';
     var whitelist = [];
@@ -384,9 +427,10 @@
         recentPostsTitle: '🎬 پست‌ها و ریلزهای اخیر',
         guideTitle: '📖 راهنمای دریافت فایل ZIP از اینستاگرام',
         uploadNew: 'آپلود فایل جدید / بازگشت به شروع', navDash: 'داشبورد', navRel: 'روابط', navEng: 'محتوا', navGuide: 'راهنما',
-        searchPh: 'جستجوی نام کاربری...', view: 'پروفایل', openPost: 'مشاهده پست', empty: 'موردی یافت نشد.',
+        searchPh: 'جستجوی نام کاربری...', view: 'پروفایل', openPost: 'مشاهده پست', detailsBtn: '📊 مشاهده جزئیات', empty: 'موردی یافت نشد.',
         noPosts: 'هنوز پستی دریافت نشده. یک بار دکمه رفرش (🔄) بالای صفحه را بزنید.',
         pendingBadge: 'در انتظار تایید',
+        proBadgeText: '💼 پیج حرفه‌ای (تحلیل جزئیات فعال است)',
         lastSyncPrefix: 'آخرین بروزرسانی: ',
         days: ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
       },
@@ -409,9 +453,10 @@
         recentPostsTitle: '🎬 Recent Posts & Reels',
         guideTitle: '📖 How to download Instagram ZIP',
         uploadNew: 'Upload New File / Start Screen', navDash: 'Dashboard', navRel: 'Relations', navEng: 'Content', navGuide: 'Guide',
-        searchPh: 'Search username...', view: 'Profile', openPost: 'Open Post', empty: 'No items found.',
+        searchPh: 'Search username...', view: 'Profile', openPost: 'Open Post', detailsBtn: '📊 View Details', empty: 'No items found.',
         noPosts: 'No posts loaded yet. Tap the refresh (🔄) button at the top.',
         pendingBadge: 'Pending approval',
+        proBadgeText: '💼 Professional Account (Deep Details Active)',
         lastSyncPrefix: 'Last sync: ',
         days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       }
@@ -495,7 +540,7 @@
           document.getElementById('statusMsg').innerText = lang === 'fa' ? 'فایل JSON معتبر پیدا نشد.' : 'No valid JSON found.';
           return;
         }
-        processData(f1, f2, [], pend, true);
+        processData(f1, f2, [], pend, false, true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'خطا در خواندن فایل ZIP.' : 'Error reading ZIP file.';
       }
@@ -506,16 +551,16 @@
       var demoF2 = ['ali_rezaei', 'sara.art', 'celebrity_page', 'shop_tehran', 'amir_x', 'nima_studio', 'news_daily'];
       var demoPending = ['private_artist', 'design_club'];
       var demoPosts = [
-        { code: 'demo1', likes: 420, comments: 34, views: 5400, isVideo: true, caption: 'پشت صحنه ساخت انیمیشن جدید با هوش مصنوعی...', takenAt: Math.floor(Date.now()/1000) - 86400, thumb: '' },
-        { code: 'demo2', likes: 185, comments: 12, views: 0, isVideo: false, caption: 'معرفی ابزارهای کاربردی این هفته برای تولید محتوا', takenAt: Math.floor(Date.now()/1000) - 259200, thumb: '' },
-        { code: 'demo3', likes: 95, comments: 5, views: 1100, isVideo: true, caption: 'تست نورپردازی جدید استودیو', takenAt: Math.floor(Date.now()/1000) - 518400, thumb: '' }
+        { code: 'demo1', likes: 420, comments: 48, views: 5400, shares: 85, saves: 112, isVideo: true, caption: 'پشت صحنه ساخت انیمیشن جدید با هوش مصنوعی...', takenAt: Math.floor(Date.now()/1000) - 86400, thumb: '' },
+        { code: 'demo2', likes: 185, comments: 12, views: 0, shares: 19, saves: 40, isVideo: false, caption: 'معرفی ابزارهای کاربردی این هفته برای تولید محتوا', takenAt: Math.floor(Date.now()/1000) - 259200, thumb: '' },
+        { code: 'demo3', likes: 95, comments: 5, views: 1100, shares: 4, saves: 9, isVideo: true, caption: 'تست نورپردازی جدید استودیو', takenAt: Math.floor(Date.now()/1000) - 518400, thumb: '' }
       ];
-      processData(demoF1, demoF2, demoPosts, demoPending, false);
+      processData(demoF1, demoF2, demoPosts, demoPending, true, false);
       newUnfollowers = ['old_friend_1', 'ex_colleague'];
       renderAll();
     }
 
-    function processData(newF1, newF2, newPosts, newPending, saveToStorage) {
+    function processData(newF1, newF2, newPosts, newPending, isPro, saveToStorage) {
       var cleanF1 = Array.from(new Set((newF1 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanF2 = Array.from(new Set((newF2 || []).map(function(u) { return String(u).trim().toLowerCase(); })));
       var cleanPending = Array.from(new Set((newPending || []).map(function(u) { return String(u).trim().toLowerCase(); })));
@@ -533,6 +578,7 @@
           localStorage.setItem('last_following', JSON.stringify(cleanF2));
           localStorage.setItem('last_posts', JSON.stringify(cleanPosts));
           localStorage.setItem('last_pending', JSON.stringify(cleanPending));
+          localStorage.setItem('is_professional', isPro ? '1' : '0');
           localStorage.setItem('last_unfollowers', JSON.stringify(newUnfollowers));
           localStorage.setItem('last_sync', lastSync);
         } catch(e) {}
@@ -542,6 +588,7 @@
       following = cleanF2;
       posts = cleanPosts;
       pendingRequests = cleanPending;
+      isProfessional = !!isPro;
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
@@ -555,10 +602,11 @@
         var savedF2 = JSON.parse(localStorage.getItem('last_following') || '[]');
         var savedPosts = JSON.parse(localStorage.getItem('last_posts') || '[]');
         var savedPending = JSON.parse(localStorage.getItem('last_pending') || '[]');
+        var savedPro = localStorage.getItem('is_professional') === '1';
         if (savedF1.length || savedF2.length) {
           newUnfollowers = JSON.parse(localStorage.getItem('last_unfollowers') || '[]');
           lastSync = localStorage.getItem('last_sync') || '';
-          processData(savedF1, savedF2, savedPosts, savedPending, false);
+          processData(savedF1, savedF2, savedPosts, savedPending, savedPro, false);
         }
       } catch(e) {}
 
@@ -603,9 +651,109 @@
       '</div>';
     }
 
+    function openPostDetail(idx) {
+      var p = posts[idx];
+      if (!p) return;
+
+      var totalEng = 0;
+      posts.forEach(function(item) { totalEng += (item.likes || 0) + (item.comments || 0); });
+      var avgEng = Math.max(1, Math.round(totalEng / Math.max(1, posts.length)));
+
+      var likes = p.likes || 0;
+      var comments = p.comments || 0;
+      var views = p.views || 0;
+      var shares = p.shares || 0;
+      var saves = p.saves || 0;
+      var eng = likes + comments;
+      var postEr = followers.length > 0 ? ((eng / followers.length) * 100).toFixed(1) : '0.0';
+      var ratioToAvg = (eng / avgEng).toFixed(1);
+      var commentRatio = likes > 0 ? ((comments / likes) * 100).toFixed(1) : '0.0';
+
+      var timeStr = '';
+      if (p.takenAt) {
+        var dt = new Date(p.takenAt * 1000);
+        timeStr = dt.toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      var insights = [];
+      if (lang === 'fa') {
+        if (eng / avgEng >= 1.3) {
+          insights.push('🔥 <b>عملکرد نسبت به پیج:</b> این پست ' + ratioToAvg + ' برابر میانگین پست‌های دیگه‌ت تعامل گرفته. موضوع و مدل اجرای این پست برای مخاطبات خیلی جذابه و ارزش تکرار داره.');
+        } else if (eng / avgEng >= 0.8) {
+          insights.push('✨ <b>عملکرد نسبت به پیج:</b> تعامل این پست در حد نرمال و هم‌سطح میانگین پیجت بوده.');
+        } else {
+          insights.push('📉 <b>عملکرد نسبت به پیج:</b> تعامل این پست کمتر از میانگین پیجت بوده. احتمالاً کاور، ۳ ثانیه اول یا ساعت انتشارش کمتر مخاطب رو درگیر کرده.');
+        }
+
+        if (parseFloat(commentRatio) >= 8) {
+          insights.push('💬 <b>قدرت گفتگو بالا:</b> نسبت کامنت به لایک (' + commentRatio + '%) خیلی خوبه؛ یعنی محتوات مخاطب رو وادار به نظر دادن کرده که الگوریتم اینستاگرام روی این سیگنال خیلی حساسه.');
+        } else {
+          insights.push('💬 <b>قدرت گفتگو:</b> نسبت کامنت به لایک ' + commentRatio + '% است. برای بالا بردن کامنت، آخر کپشن یا ویدیو یک سوال کوتاه و دوگزینه‌ای از مخاطب بپرس.');
+        }
+
+        if (p.isVideo && views > 0) {
+          var vRatio = likes > 0 ? ((likes / views) * 100).toFixed(1) : '0.0';
+          var reachNote = (followers.length > 0 && views > followers.length * 1.5)
+            ? 'بازدیدش از تعداد فالوورهات بیشتر شده؛ یعنی وارد اکسپلور یا ریلز افراد جدید شده.'
+            : 'بیشتر بازدیدها از سمت فالوورهای فعلی خودت بوده.';
+          insights.push('🎬 <b>الگوریتم ریلز:</b> حدود ' + vRatio + '% از بیننده‌ها لایک کرده‌اند. ' + reachNote);
+        }
+
+        if (shares > 0 || saves > 0) {
+          insights.push('📌 <b>سیگنال‌های طلایی:</b> ' + (saves > 0 ? (saves + ' ذخیره ') : '') + (shares > 0 ? ('و ' + shares + ' ارسال ') : '') + 'ثبت شده که نشون می‌ده محتوات کاربردی یا قابل اشتراک‌گذاری بوده.');
+        }
+      } else {
+        insights.push('📊 <b>Performance vs Avg:</b> This post achieved ' + ratioToAvg + 'x your page average engagement.');
+        insights.push('💬 <b>Conversation Rate:</b> Comment-to-like ratio is ' + commentRatio + '%.');
+        if (p.isVideo && views > 0) {
+          var vRatioEn = likes > 0 ? ((likes / views) * 100).toFixed(1) : '0.0';
+          insights.push('🎬 <b>Reel Signal:</b> ' + vRatioEn + '% of viewers liked this reel.');
+        }
+      }
+
+      var thumbHtml = p.thumb
+        ? '<img class="post-thumb" src="' + p.thumb + '" referrerpolicy="no-referrer" style="width:64px;height:64px;" onerror="this.style.display=\'none\'" />'
+        : '';
+
+      var extraStats = '';
+      if (views > 0) extraStats += '<div class="stat-box"><span>' + (lang === 'fa' ? 'بازدید' : 'Views') + '</span><strong class="accent-text">' + views.toLocaleString() + '</strong></div>';
+      if (shares > 0) extraStats += '<div class="stat-box"><span>' + (lang === 'fa' ? 'ارسال (Share)' : 'Shares') + '</span><strong class="success-text">' + shares.toLocaleString() + '</strong></div>';
+      if (saves > 0) extraStats += '<div class="stat-box"><span>' + (lang === 'fa' ? 'ذخیره (Save)' : 'Saves') + '</span><strong class="success-text">' + saves.toLocaleString() + '</strong></div>';
+
+      document.getElementById('modalPostTitle').innerText = lang === 'fa' ? '📊 تحلیل تخصصی پست' : '📊 Post Deep Insights';
+      document.getElementById('modalPostBody').innerHTML =
+        '<div class="post-body" style="margin-bottom:14px;">' +
+          thumbHtml +
+          '<div class="post-main">' +
+            '<p class="post-cap" style="margin-bottom:4px;">' + (p.caption || (lang === 'fa' ? '(بدون کپشن)' : '(No caption)')) + '</p>' +
+            (timeStr ? '<span class="badge">🕒 ' + timeStr + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="stats-grid-2">' +
+          '<div class="stat-box"><span>' + (lang === 'fa' ? 'لایک' : 'Likes') + '</span><strong>' + likes.toLocaleString() + '</strong></div>' +
+          '<div class="stat-box"><span>' + (lang === 'fa' ? 'کامنت' : 'Comments') + '</span><strong>' + comments.toLocaleString() + '</strong></div>' +
+          '<div class="stat-box"><span>' + (lang === 'fa' ? 'نرخ تعامل این پست' : 'Post ER') + '</span><strong class="success-text">' + postEr + '%</strong></div>' +
+          '<div class="stat-box"><span>' + (lang === 'fa' ? 'نسبت به میانگین' : 'vs Average') + '</span><strong class="accent-text">' + ratioToAvg + 'x</strong></div>' +
+          extraStats +
+        '</div>' +
+        '<div style="margin-top:12px;">' +
+          insights.map(function(line) { return '<div class="analysis-item">' + line + '</div>'; }).join('') +
+        '</div>' +
+        (p.code ? '<a class="btn btn-primary" style="margin-top:12px;text-decoration:none;" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + i18n[lang].openPost + '</a>' : '');
+
+      document.getElementById('postDetailModal').classList.remove('hidden');
+    }
+
+    function closePostDetail() {
+      document.getElementById('postDetailModal').classList.add('hidden');
+    }
+
     function renderContentAnalysis() {
+      var proBadgeEl = document.getElementById('proAccountBadge');
       var sumEl = document.getElementById('contentSummary');
       var listEl = document.getElementById('postsList');
+
+      proBadgeEl.innerHTML = isProfessional ? '<span class="pro-badge">' + i18n[lang].proBadgeText + '</span>' : '';
 
       if (!posts || !posts.length) {
         sumEl.innerHTML = '<div class="summary-verdict">' + i18n[lang].noPosts + '</div>';
@@ -664,7 +812,7 @@
         (avgViews > 0 ? '<div style="font-size:0.78rem;color:var(--muted);text-align:center;margin-bottom:6px;">' + (lang === 'fa' ? 'میانگین بازدید ریلزها: ' : 'Avg Reel Views: ') + '<b style="color:var(--text)">' + avgViews.toLocaleString() + '</b></div>' : '') +
         '<div class="summary-verdict">' + verdict + '</div>';
 
-      listEl.innerHTML = posts.map(function(p) {
+      listEl.innerHTML = posts.map(function(p, idx) {
         var eng = (p.likes || 0) + (p.comments || 0);
         var ratio = eng / avgEng;
         var pillClass = 'mid';
@@ -692,12 +840,18 @@
           : (lang === 'fa' ? '📷 پست' : '📷 Post');
         var capText = p.caption ? p.caption : (lang === 'fa' ? '(بدون کپشن)' : '(No caption)');
         var linkHtml = p.code ? '<a class="mini-btn" href="https://instagram.com/p/' + p.code + '/" target="_blank">' + i18n[lang].openPost + '</a>' : '';
+        var detailBtnHtml = isProfessional
+          ? '<button class="mini-btn mini-btn-accent" onclick="openPostDetail(' + idx + ')">' + i18n[lang].detailsBtn + '</button>'
+          : '';
         var thumbHtml = p.thumb
           ? '<img class="post-thumb" src="' + p.thumb + '" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display=\'none\'" />'
           : '';
 
         return '<div class="post-card">' +
-          '<div class="post-top"><span class="post-type">' + typeLabel + '</span>' + linkHtml + '</div>' +
+          '<div class="post-top">' +
+            '<span class="post-type">' + typeLabel + '</span>' +
+            '<div class="actions">' + detailBtnHtml + linkHtml + '</div>' +
+          '</div>' +
           '<div class="post-body">' +
             thumbHtml +
             '<div class="post-main">' +
@@ -818,8 +972,9 @@
         var f2 = result && result.following ? result.following : [];
         var pList = result && result.posts ? result.posts : [];
         var pendList = result && result.pending ? result.pending : [];
+        var isPro = !!(result && result.isProfessional);
         if (f1.length || f2.length) {
-          processData(f1, f2, pList, pendList, true);
+          processData(f1, f2, pList, pendList, isPro, true);
           bannerText.innerText = lang === 'fa' ? '✅ اطلاعات و تحلیل محتوا بروزرسانی شد.' : '✅ Updated successfully.';
           setTimeout(function() { banner.classList.add('hidden'); }, 2500);
         } else {
@@ -857,10 +1012,11 @@
         var f2 = result && result.following ? result.following : [];
         var pList = result && result.posts ? result.posts : [];
         var pendList = result && result.pending ? result.pending : [];
+        var isPro = !!(result && result.isProfessional);
         if (!f1.length && !f2.length) {
           throw new Error(lang === 'fa' ? 'لیستی دریافت نشد.' : 'No lists received.');
         }
-        processData(f1, f2, pList, pendList, true);
+        processData(f1, f2, pList, pendList, isPro, true);
       } catch (err) {
         document.getElementById('statusMsg').innerText = lang === 'fa' ? 'ورود لغو شد یا خطایی رخ داد.' : 'Login cancelled or failed.';
         document.getElementById('errorBox').innerText = err && err.message ? err.message : String(err);
