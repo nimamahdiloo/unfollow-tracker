@@ -303,63 +303,45 @@ public class InstagramLoginPlugin extends Plugin {
                 "    }" +
                 "    return Array.from(new Set(users));" +
                 "  }" +
-                "  async function getMyUsername() {" +
-                "    try {" +
-                "      var r1 = await fetch('/api/v1/accounts/current_user/?edit=true', { method: 'GET', credentials: 'include', headers: headers });" +
-                "      if (r1.ok) { var d1 = await r1.json(); if (d1 && d1.user && d1.user.username) return d1.user.username; }" +
-                "    } catch(e) {}" +
-                "    try {" +
-                "      var r2 = await fetch('/api/v1/users/' + '" + userId + "' + '/info/', { method: 'GET', credentials: 'include', headers: headers });" +
-                "      if (r2.ok) { var d2 = await r2.json(); if (d2 && d2.user && d2.user.username) return d2.user.username; }" +
-                "    } catch(e) {}" +
-                "    return '';" +
+                "  function pushEdges(edges, out) {" +
+                "    if (!edges || !edges.length) return;" +
+                "    edges.forEach(function(ed) {" +
+                "      var n = ed.node;" +
+                "      if (!n) return;" +
+                "      var capEdge = n.edge_media_to_caption && n.edge_media_to_caption.edges && n.edge_media_to_caption.edges[0];" +
+                "      var cap = (capEdge && capEdge.node && capEdge.node.text) ? String(capEdge.node.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
+                "      out.push({" +
+                "        code: n.shortcode || ''," +
+                "        likes: (n.edge_liked_by && n.edge_liked_by.count) || (n.edge_media_preview_like && n.edge_media_preview_like.count) || 0," +
+                "        comments: (n.edge_media_to_comment && n.edge_media_to_comment.count) || 0," +
+                "        views: n.video_view_count || 0," +
+                "        isVideo: !!n.is_video," +
+                "        caption: cap," +
+                "        takenAt: n.taken_at_timestamp || 0" +
+                "      });" +
+                "    });" +
                 "  }" +
                 "  async function fetchPosts() {" +
                 "    var out = [];" +
                 "    try {" +
                 "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
-                "      var uname = await getMyUsername();" +
-                "      if (uname) {" +
-                "        var r1 = await fetch('/api/v1/feed/user/' + encodeURIComponent(uname) + '/username/?count=12', { method: 'GET', credentials: 'include', headers: headers });" +
-                "        if (r1.ok) {" +
-                "          var d1 = await r1.json();" +
-                "          if (d1 && d1.items && d1.items.length) {" +
-                "            d1.items.forEach(function(it) {" +
-                "              var cap = (it.caption && it.caption.text) ? String(it.caption.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
-                "              out.push({" +
-                "                code: it.code || ''," +
-                "                likes: it.like_count || 0," +
-                "                comments: it.comment_count || 0," +
-                "                views: it.play_count || it.view_count || 0," +
-                "                isVideo: it.media_type === 2," +
-                "                caption: cap," +
-                "                takenAt: it.taken_at || 0" +
-                "              });" +
-                "            });" +
-                "          }" +
-                "        }" +
-                "        if (!out.length) {" +
+                "      var vars = encodeURIComponent(JSON.stringify({ id: '" + userId + "', first: 12 }));" +
+                "      var rg = await fetch('/graphql/query/?query_hash=69cba40317214236af40e7efa697781d&variables=' + vars, { method: 'GET', credentials: 'include', headers: headers });" +
+                "      if (rg.ok) {" +
+                "        var dg = await rg.json();" +
+                "        var edges = dg && dg.data && dg.data.user && dg.data.user.edge_owner_to_timeline_media && dg.data.user.edge_owner_to_timeline_media.edges;" +
+                "        pushEdges(edges, out);" +
+                "      }" +
+                "      if (!out.length) {" +
+                "        var rf = await fetch('/api/v1/accounts/edit/web_form_data/', { method: 'GET', credentials: 'include', headers: headers });" +
+                "        var uname = '';" +
+                "        if (rf.ok) { var df = await rf.json(); uname = (df && df.form_data && df.form_data.username) || ''; }" +
+                "        if (uname) {" +
                 "          var r2 = await fetch('/api/v1/users/web_profile_info/?username=' + encodeURIComponent(uname), { method: 'GET', credentials: 'include', headers: headers });" +
                 "          if (r2.ok) {" +
                 "            var d2 = await r2.json();" +
-                "            var edges = d2 && d2.data && d2.data.user && d2.data.user.edge_owner_to_timeline_media && d2.data.user.edge_owner_to_timeline_media.edges;" +
-                "            if (edges && edges.length) {" +
-                "              edges.forEach(function(ed) {" +
-                "                var n = ed.node;" +
-                "                if (!n) return;" +
-                "                var capEdge = n.edge_media_to_caption && n.edge_media_to_caption.edges && n.edge_media_to_caption.edges[0];" +
-                "                var cap = (capEdge && capEdge.node && capEdge.node.text) ? String(capEdge.node.text).replace(/\\s+/g, ' ').slice(0, 65) : '';" +
-                "                out.push({" +
-                "                  code: n.shortcode || ''," +
-                "                  likes: (n.edge_liked_by && n.edge_liked_by.count) || (n.edge_media_preview_like && n.edge_media_preview_like.count) || 0," +
-                "                  comments: (n.edge_media_to_comment && n.edge_media_to_comment.count) || 0," +
-                "                  views: n.video_view_count || 0," +
-                "                  isVideo: !!n.is_video," +
-                "                  caption: cap," +
-                "                  takenAt: n.taken_at_timestamp || 0" +
-                "                });" +
-                "              });" +
-                "            }" +
+                "            var edges2 = d2 && d2.data && d2.data.user && d2.data.user.edge_owner_to_timeline_media && d2.data.user.edge_owner_to_timeline_media.edges;" +
+                "            pushEdges(edges2, out);" +
                 "          }" +
                 "        }" +
                 "      }" +
