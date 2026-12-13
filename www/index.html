@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>UnfollowTracker</title>
+  <title>UnfollowPro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -410,7 +410,7 @@
   <!-- Splash Screen -->
   <div id="splashScreen" class="splash-screen">
     <div class="splash-logo">⚡</div>
-    <h2 class="splash-title" id="splashTitle">UnfollowTracker</h2>
+    <h2 class="splash-title" id="splashTitle">UnfollowPro</h2>
     <span class="splash-sub">INSTAGRAM ANALYTICS</span>
   </div>
 
@@ -443,7 +443,7 @@
       <div class="brand">
         <div class="brand-icon">⚡</div>
         <div>
-          <h1 id="appTitle">UnfollowTracker</h1>
+          <h1 id="appTitle">UnfollowPro</h1>
           <span class="brand-sub" id="appSub">Safe Instagram Analytics</span>
         </div>
       </div>
@@ -635,7 +635,7 @@
     var i18n = {
       en: {
         dir: 'ltr', locale: 'en-US',
-        appTitle: 'UnfollowTracker', appSub: 'Safe Instagram Analytics',
+        appTitle: 'UnfollowPro', appSub: 'Safe Instagram Analytics',
         heroBadge: '🛡️ No password needed in Safe Mode',
         heroTitle: 'Full Control of Your Followers',
         welcomeText: 'Log in with Instagram or upload your ZIP export (JSON) to see who doesn\'t follow you back.',
@@ -693,7 +693,7 @@
       },
       fa: {
         dir: 'rtl', locale: 'fa-IR',
-        appTitle: 'آنفالو یاب هوشمند', appSub: 'تحلیلگر امن و دقیق اینستاگرام',
+        appTitle: 'UnfollowPro', appSub: 'تحلیلگر امن و دقیق اینستاگرام',
         heroBadge: '🛡️ بدون نیاز به رمز در روش امن',
         heroTitle: 'کنترل کامل فالوورها و آنفالورها',
         welcomeText: 'با اکانت اینستاگرام خود وارد شوید یا فایل ZIP خروجی را آپلود کنید تا لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.',
@@ -751,7 +751,7 @@
       },
       es: {
         dir: 'ltr', locale: 'es-ES',
-        appTitle: 'UnfollowTracker', appSub: 'Análisis Seguro de Instagram',
+        appTitle: 'UnfollowPro', appSub: 'Análisis Seguro de Instagram',
         heroBadge: '🛡️ Sin contraseña en Modo Seguro',
         heroTitle: 'Control Total de tus Seguidores',
         welcomeText: 'Inicia sesión con Instagram o sube tu archivo ZIP (JSON) para ver quién no te sigue de vuelta.',
@@ -809,7 +809,7 @@
       },
       ar: {
         dir: 'rtl', locale: 'ar-SA',
-        appTitle: 'UnfollowTracker', appSub: 'تحليل آمن ودقيق لإنستغرام',
+        appTitle: 'UnfollowPro', appSub: 'تحليل آمن ودقيق لإنستغرام',
         heroBadge: '🛡️ بدون كلمة مرور في الوضع الآمن',
         heroTitle: 'تحكم كامل بالمتابعين وغير المتابعين',
         welcomeText: 'سجّل الدخول بإنستغرام أو ارفع ملف ZIP (JSON) لمعرفة من لا يتابعك.',
@@ -867,7 +867,7 @@
       },
       tr: {
         dir: 'ltr', locale: 'tr-TR',
-        appTitle: 'UnfollowTracker', appSub: 'Güvenli Instagram Analizi',
+        appTitle: 'UnfollowPro', appSub: 'Güvenli Instagram Analizi',
         heroBadge: '🛡️ Güvenli Modda Şifre Gerekmez',
         heroTitle: 'Takipçilerinin Tam Kontrolü',
         welcomeText: 'Instagram ile giriş yap veya ZIP (JSON) dosyanı yükle, seni geri takip etmeyenleri gör.',
@@ -925,7 +925,7 @@
       },
       fr: {
         dir: 'ltr', locale: 'fr-FR',
-        appTitle: 'UnfollowTracker', appSub: 'Analyse Instagram Sécurisée',
+        appTitle: 'UnfollowPro', appSub: 'Analyse Instagram Sécurisée',
         heroBadge: '🛡️ Sans mot de passe en Mode Sûr',
         heroTitle: 'Contrôle Total de vos Abonnés',
         welcomeText: 'Connectez-vous à Instagram ou importez votre fichier ZIP (JSON) pour voir qui ne vous suit pas.',
@@ -992,8 +992,7 @@
         var saved = localStorage.getItem('ut_lang');
         if (saved && i18n[saved]) return saved;
       } catch(e) {}
-      var nav = (navigator.language || 'en').toLowerCase().slice(0, 2);
-      return i18n[nav] ? nav : 'en';
+      return 'en';
     }
 
     function setLanguage(newLang) {
@@ -1233,7 +1232,7 @@
       ctx.fillStyle = '#a3e635';
       ctx.font = 'bold 42px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('⚡ UNFOLLOW TRACKER', w / 2, 260);
+      ctx.fillText('⚡ UNFOLLOWPRO', w / 2, 260);
 
       ctx.fillStyle = '#f0fdf4';
       ctx.font = 'bold 54px sans-serif';
@@ -1307,7 +1306,7 @@
       var canvas = document.getElementById('storyCanvas');
       var a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
-      a.download = 'instagram-report-' + (activeAccount || 'card') + '.png';
+      a.download = 'unfollowpro-report-' + (activeAccount || 'card') + '.png';
       a.click();
     }
 
@@ -1802,7 +1801,7 @@
       var blob = new Blob([csv], { type: 'text/csv' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'unfollow-' + currentRelTab + '.csv';
+      a.download = 'unfollowpro-' + currentRelTab + '.csv';
       a.click();
     }
 
