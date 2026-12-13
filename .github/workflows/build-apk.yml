@@ -53,6 +53,20 @@ jobs:
           }
           EOF
 
+      - name: Remove White Border from Icon
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+          python3 -c "
+          from PIL import Image, ImageDraw
+          img = Image.open('resources/icon.png').convert('RGB')
+          w, h = img.size
+          for pt in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
+              ImageDraw.floodfill(img, pt, (2, 4, 3), thresh=60)
+          m = int(w * 0.13)
+          img = img.crop((m, m, w - m, h - m)).resize((1024, 1024), Image.LANCZOS)
+          img.save('resources/icon.png')
+          "
+
       - name: Generate App Icon
         run: npx -y @capacitor/assets generate --android --assetPath resources --iconBackgroundColor '#020403' --iconBackgroundColorDark '#020403' --splashBackgroundColor '#020403'
 
