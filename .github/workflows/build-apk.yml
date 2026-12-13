@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -24,39 +24,49 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm install
 
-      - name: Add Android platform & Sync
+      - name: Add Android Platform
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
-            - name: Generate App Icon
-        run: npx -y @capacitor/assets generate --android --iconBackgroundColor '#020403' --iconBackgroundColorDark '#020403' --splashBackgroundColor '#020403'
           fi
-          curl -sL https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js -o www/jszip.min.js
-          npx cap sync android
 
-      - name: Copy Native WebView Login Plugin
+      - name: Copy Native Plugin & Register in MainActivity
         run: |
-          mkdir -p android/app/src/main/java/com/nima/unfollowtracker
-          cp native/InstagramLoginPlugin.java android/app/src/main/java/com/nima/unfollowtracker/
-          cp native/MainActivity.java android/app/src/main/java/com/nima/unfollowtracker/
+          PKG_DIR="android/app/src/main/java/com/nima/unfollowtracker"
+          mkdir -p "$PKG_DIR"
+          cp native/InstagramLoginPlugin.java "$PKG_DIR/InstagramLoginPlugin.java"
+          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
+          package com.nima.unfollowtracker;
 
-      - name: Make gradlew executable
-        run: chmod +x android/gradlew
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
 
-      - name: Build Debug APK with Fixed Keystore
-        working-directory: ./android
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(InstagramLoginPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+
+      - name: Generate App Icon
+        run: npx -y @capacitor/assets generate --android --assetPath resources --iconBackgroundColor '#020403' --iconBackgroundColorDark '#020403' --splashBackgroundColor '#020403'
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
         run: |
-          ./gradlew assembleDebug \
-            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/native/debug.keystore" \
-            -Pandroid.injected.signing.store.password=android \
-            -Pandroid.injected.signing.key.alias=androiddebugkey \
-            -Pandroid.injected.signing.key.password=android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UnfollowTracker-APK
+          name: UnfollowPro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
