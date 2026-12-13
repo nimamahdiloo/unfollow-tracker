@@ -41,7 +41,7 @@
       color: var(--text);
       padding-bottom: 94px;
     }
-    .container { max-width: 480px; margin: 0 auto; padding: 40px 14px 18px; }
+    .container { max-width: 480px; margin: 0 auto; padding: 24px 14px 18px; }
 
     /* Splash Screen */
     .splash-screen {
@@ -619,6 +619,7 @@
     var posts = [];
     var pendingRequests = [];
     var pendingStatusMsg = '';
+    var backupStatusMsg = '';
     var isProfessional = false;
     var newUnfollowers = [];
     var newFollowers = [];
@@ -665,6 +666,12 @@
         activeLbl: '✓ Active', selectBtn: 'Select', addAccBtn: '➕ Add Another Instagram Account',
         pinSection: '🔒 App PIN Lock (4-digit)', changePinBtn: '🔑 Change 4-digit PIN',
         disablePinBtn: '🔓 Disable PIN Lock', enablePinBtn: '🔒 Enable 4-digit PIN Lock',
+        backupSection: '💾 Backup & Restore Data',
+        exportBackupBtn: '⬇ Export Backup File (.json)',
+        importBackupBtn: '⬆ Restore from Backup File',
+        backupSaved: '✅ Backup file downloaded.',
+        backupRestored: '✅ Backup restored successfully!',
+        backupErr: '❌ Invalid backup file.',
         logoutBtn: '🚪 Log Out of Instagram',
         pinSetTitle: 'Choose a 4-digit PIN', pinUnlockTitle: 'Enter your 4-digit PIN', pinWrong: 'Incorrect PIN!',
         storyModalTitle: '📸 Story Report Card', downloadStoryBtn: '⬇ Save Story Image',
@@ -728,6 +735,12 @@
         activeLbl: '✓ فعال', selectBtn: 'انتخاب', addAccBtn: '➕ افزودن اکانت جدید اینستاگرام',
         pinSection: '🔒 قفل برنامه (رمز ۴ رقمی)', changePinBtn: '🔑 تغییر رمز ۴ رقمی',
         disablePinBtn: '🔓 غیرفعال کردن قفل برنامه', enablePinBtn: '🔒 فعال‌سازی قفل ۴ رقمی',
+        backupSection: '💾 پشتیبان‌گیری و بازیابی اطلاعات',
+        exportBackupBtn: '⬇ ذخیره فایل پشتیبان (.json)',
+        importBackupBtn: '⬆ بازیابی از فایل پشتیبان',
+        backupSaved: '✅ فایل پشتیبان ذخیره شد.',
+        backupRestored: '✅ اطلاعات با موفقیت بازیابی شد!',
+        backupErr: '❌ فایل پشتیبان معتبر نیست.',
         logoutBtn: '🚪 خروج کامل از اینستاگرام (Logout)',
         pinSetTitle: 'رمز ۴ رقمی جدید را انتخاب کنید', pinUnlockTitle: 'رمز ۴ رقمی برنامه را وارد کنید', pinWrong: 'رمز اشتباه است!',
         storyModalTitle: '📸 کارت گزارش استوری', downloadStoryBtn: '⬇ ذخیره تصویر کارت',
@@ -791,6 +804,12 @@
         activeLbl: '✓ Activa', selectBtn: 'Elegir', addAccBtn: '➕ Añadir Otra Cuenta',
         pinSection: '🔒 Bloqueo PIN (4 dígitos)', changePinBtn: '🔑 Cambiar PIN',
         disablePinBtn: '🔓 Desactivar PIN', enablePinBtn: '🔒 Activar Bloqueo PIN',
+        backupSection: '💾 Copia de Seguridad y Restaurar',
+        exportBackupBtn: '⬇ Exportar Copia (.json)',
+        importBackupBtn: '⬆ Restaurar Copia',
+        backupSaved: '✅ Copia descargada.',
+        backupRestored: '✅ Datos restaurados con éxito!',
+        backupErr: '❌ Archivo inválido.',
         logoutBtn: '🚪 Cerrar Sesión de Instagram',
         pinSetTitle: 'Elige un PIN de 4 dígitos', pinUnlockTitle: 'Introduce tu PIN', pinWrong: '¡PIN incorrecto!',
         storyModalTitle: '📸 Tarjeta de Historia', downloadStoryBtn: '⬇ Guardar Imagen',
@@ -854,6 +873,12 @@
         activeLbl: '✓ نشط', selectBtn: 'اختيار', addAccBtn: '➕ إضافة حساب إنستغرام آخر',
         pinSection: '🔒 قفل التطبيق (4 أرقام)', changePinBtn: '🔑 تغيير الرمز',
         disablePinBtn: '🔓 إيقاف القفل', enablePinBtn: '🔒 تفعيل قفل التطبيق',
+        backupSection: '💾 النسخ الاحتياطي والاستعادة',
+        exportBackupBtn: '⬇ حفظ نسخة احتياطية (.json)',
+        importBackupBtn: '⬆ استعادة من نسخة احتياطية',
+        backupSaved: '✅ تم حفظ النسخة الاحتياطية.',
+        backupRestored: '✅ تمت استعادة البيانات بنجاح!',
+        backupErr: '❌ ملف غير صالح.',
         logoutBtn: '🚪 تسجيل الخروج من إنستغرام',
         pinSetTitle: 'اختر رمزاً من 4 أرقام', pinUnlockTitle: 'أدخل رمز التطبيق', pinWrong: 'الرمز غير صحيح!',
         storyModalTitle: '📸 بطاقة الستوري', downloadStoryBtn: '⬇ حفظ الصورة',
@@ -917,6 +942,12 @@
         activeLbl: '✓ Aktif', selectBtn: 'Seç', addAccBtn: '➕ Başka Hesap Ekle',
         pinSection: '🔒 Uygulama PIN Kilidi', changePinBtn: '🔑 PIN Değiştir',
         disablePinBtn: '🔓 Kilidi Kapat', enablePinBtn: '🔒 4 Haneli PIN Aç',
+        backupSection: '💾 Yedekle ve Geri Yükle',
+        exportBackupBtn: '⬇ Yedek Dosyası İndir (.json)',
+        importBackupBtn: '⬆ Yedekten Geri Yükle',
+        backupSaved: '✅ Yedek indirildi.',
+        backupRestored: '✅ Veriler geri yüklendi!',
+        backupErr: '❌ Geçersiz yedek dosyası.',
         logoutBtn: '🚪 Instagram\'dan Çıkış Yap',
         pinSetTitle: '4 haneli PIN belirle', pinUnlockTitle: 'PIN kodunu gir', pinWrong: 'Hatalı PIN!',
         storyModalTitle: '📸 Hikaye Kartı', downloadStoryBtn: '⬇ Görseli Kaydet',
@@ -980,6 +1011,12 @@
         activeLbl: '✓ Actif', selectBtn: 'Choisir', addAccBtn: '➕ Ajouter un Autre Compte',
         pinSection: '🔒 Code PIN (4 chiffres)', changePinBtn: '🔑 Changer le PIN',
         disablePinBtn: '🔓 Désactiver le PIN', enablePinBtn: '🔒 Activer le Code PIN',
+        backupSection: '💾 Sauvegarde et Restauration',
+        exportBackupBtn: '⬇ Exporter Sauvegarde (.json)',
+        importBackupBtn: '⬆ Restaurer Sauvegarde',
+        backupSaved: '✅ Sauvegarde téléchargée.',
+        backupRestored: '✅ Données restaurées !',
+        backupErr: '❌ Fichier invalide.',
         logoutBtn: '🚪 Se Déconnecter d\'Instagram',
         pinSetTitle: 'Choisissez un PIN à 4 chiffres', pinUnlockTitle: 'Entrez votre code PIN', pinWrong: 'PIN incorrect !',
         storyModalTitle: '📸 Carte Rapport Story', downloadStoryBtn: '⬇ Enregistrer l\'Image',
@@ -1085,6 +1122,62 @@
       try { localStorage.setItem('ut_accounts', JSON.stringify(map)); } catch(e) {}
     }
 
+    // --- Backup & Restore ---
+    function exportBackup() {
+      try {
+        var payload = {
+          app: 'UnfollowPro',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          accounts: getAccountsMap(),
+          activeAccount: localStorage.getItem('ut_active_account') || '',
+          lang: lang,
+          pin: getSavedPin()
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'unfollowpro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        backupStatusMsg = t('backupSaved');
+        openSettingsModal();
+      } catch(e) {
+        backupStatusMsg = t('backupErr');
+        openSettingsModal();
+      }
+    }
+
+    function importBackup(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var data = JSON.parse(ev.target.result);
+          if (!data || typeof data.accounts !== 'object') throw new Error('Invalid');
+          saveAccountsMap(data.accounts);
+          if (data.activeAccount) localStorage.setItem('ut_active_account', data.activeAccount);
+          if (data.lang && i18n[data.lang]) localStorage.setItem('ut_lang', data.lang);
+          if (typeof data.pin === 'string') {
+            if (data.pin) localStorage.setItem('ut_pin', data.pin);
+            else localStorage.removeItem('ut_pin');
+          }
+          backupStatusMsg = t('backupRestored');
+          var keys = Object.keys(data.accounts);
+          if (data.activeAccount && data.accounts[data.activeAccount]) {
+            switchAccount(data.activeAccount);
+          } else if (keys.length) {
+            switchAccount(keys[0]);
+          }
+          openSettingsModal();
+        } catch(err) {
+          backupStatusMsg = t('backupErr');
+          openSettingsModal();
+        }
+      };
+      reader.readAsText(file);
+    }
+
     // --- PIN Lock ---
     function getSavedPin() {
       try { return localStorage.getItem('ut_pin') || ''; } catch(e) { return ''; }
@@ -1133,7 +1226,7 @@
       openSettingsModal();
     }
 
-    // --- Settings / Multi-Account / Logout ---
+    // --- Settings / Multi-Account / Backup / Logout ---
     function openSettingsModal() {
       var map = getAccountsMap();
       var accNames = Object.keys(map);
@@ -1162,6 +1255,14 @@
         accHtml +
         '<button class="btn btn-primary" onclick="addNewAccount()">' + t('addAccBtn') + '</button>' +
         '<hr style="border:none;border-top:1px solid var(--card-border-soft);margin:14px 0;">' +
+        '<strong class="card-title" style="margin-bottom:8px;">' + t('backupSection') + '</strong>' +
+        '<button class="btn btn-secondary" onclick="exportBackup()">' + t('exportBackupBtn') + '</button>' +
+        '<label class="btn btn-secondary">' +
+          '<span>' + t('importBackupBtn') + '</span>' +
+          '<input type="file" accept=".json" onchange="importBackup(event)" hidden />' +
+        '</label>' +
+        (backupStatusMsg ? '<div class="status-text" style="margin:6px 0 8px;">' + backupStatusMsg + '</div>' : '') +
+        '<hr style="border:none;border-top:1px solid var(--card-border-soft);margin:14px 0;">' +
         '<strong class="card-title" style="margin-bottom:8px;">' + t('pinSection') + '</strong>' +
         (hasPin
           ? '<button class="btn btn-secondary" onclick="showPinScreen(\'set\')">' + t('changePinBtn') + '</button>' +
@@ -1172,7 +1273,10 @@
 
       document.getElementById('settingsModal').classList.remove('hidden');
     }
-    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function closeSettingsModal() {
+      backupStatusMsg = '';
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
     function switchAccount(name) {
       var map = getAccountsMap();
       if (!map[name]) return;
