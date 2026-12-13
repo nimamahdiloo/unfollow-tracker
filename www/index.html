@@ -1481,19 +1481,52 @@
 
     function extractUsernames(jsonData) {
       var users = [];
-      var list = Array.isArray(jsonData)
-        ? jsonData
-        : (jsonData.relationships_following || jsonData.relationships_followers || jsonData.relationships_follow_requests_sent || []);
+      var list = [];
+
+      if (Array.isArray(jsonData)) {
+        list = jsonData;
+      } else if (jsonData && typeof jsonData === 'object') {
+        list =
+          jsonData.relationships_following ||
+          jsonData.relationships_followers ||
+          jsonData.relationships_follow_requests_sent ||
+          [];
+
+        if (!Array.isArray(list) || !list.length) {
+          var keys = Object.keys(jsonData);
+          for (var k = 0; k < keys.length; k++) {
+            if (Array.isArray(jsonData[keys[k]])) {
+              list = jsonData[keys[k]];
+              break;
+            }
+          }
+        }
+      }
+
       list.forEach(function(item) {
+        if (!item || typeof item !== 'object') return;
         var val = '';
-        if (item.string_list_data && item.string_list_data[0] && item.string_list_data[0].value) {
+
+        if (Array.isArray(item.label_values)) {
+          for (var j = 0; j < item.label_values.length; j++) {
+            var lv = item.label_values[j];
+            if (lv && lv.label === 'Username' && lv.value) {
+              val = lv.value;
+              break;
+            }
+          }
+        }
+
+        if (!val && item.string_list_data && item.string_list_data[0] && item.string_list_data[0].value) {
           val = item.string_list_data[0].value;
-        } else if (item.title) {
+        } else if (!val && item.title) {
           val = item.title;
         }
+
         if (val) users.push(String(val).trim().toLowerCase());
       });
-      return users;
+
+      return Array.from(new Set(users));
     }
 
     async function handleZipUpload(e) {
