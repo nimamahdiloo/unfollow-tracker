@@ -1,7 +1,13 @@
 package com.nima.unfollowtracker;
 import android.app.Dialog;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -20,11 +26,66 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
 @CapacitorPlugin(name = "InstagramLogin")
 public class InstagramLoginPlugin extends Plugin {
 
     private boolean isFetching = false;
     private boolean isResolved = false;
+
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String filename = call.getString("filename", "unfollowpro-file.txt");
+        String mimeType = call.getString("mimeType", "application/octet-stream");
+        String data = call.getString("data", "");
+        boolean isBase64 = Boolean.TRUE.equals(call.getBoolean("isBase64", false));
+
+        try {
+            byte[] bytes = isBase64
+                    ? Base64.decode(data, Base64.DEFAULT)
+                    : data.getBytes(StandardCharsets.UTF_8);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+
+                Uri uri = getContext().getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    call.reject("Could not create file in Downloads.");
+                    return;
+                }
+                try (OutputStream os = getContext().getContentResolver().openOutputStream(uri)) {
+                    if (os == null) {
+                        call.reject("Could not open output stream.");
+                        return;
+                    }
+                    os.write(bytes);
+                    os.flush();
+                }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) dir.mkdirs();
+                File outFile = new File(dir, filename);
+                try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                    fos.write(bytes);
+                    fos.flush();
+                }
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("saved", true);
+            ret.put("filename", filename);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Save error: " + e.getMessage());
+        }
+    }
 
     @PluginMethod
     public void logout(PluginCall call) {
