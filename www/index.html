@@ -165,7 +165,11 @@
       border: 1px solid rgba(163, 230, 53, 0.35);
     }
     .hero-title { margin: 0 0 8px; font-size: 1.22rem; font-weight: 800; line-height: 1.5; color: var(--text); }
-    .hero-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.75; margin: 0 0 18px; }
+    .hero-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.75; margin: 0 0 16px; }
+    .optional-note {
+      font-size: 0.71rem; color: var(--muted); text-align: center;
+      margin: -3px 0 11px; line-height: 1.55;
+    }
 
     /* Buttons */
     .btn {
@@ -357,7 +361,7 @@
       border: 1px solid rgba(163, 230, 53, 0.38); margin-bottom: 8px;
     }
 
-    /* Modals */
+    /* Modals & Settings Footer */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
       backdrop-filter: blur(6px); z-index: 300;
@@ -391,6 +395,13 @@
       padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
     }
     .acc-row.current { border-color: var(--neon); background: rgba(163, 230, 53, 0.08); }
+    .dev-footer {
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--card-border-soft);
+      text-align: center; font-size: 0.74rem; color: var(--muted); line-height: 1.8;
+    }
+    .dev-footer strong { color: var(--neon-bright); }
+    .dev-footer a { color: var(--neon); text-decoration: none; font-weight: 700; }
 
     /* Bottom Nav */
     .bottom-nav {
@@ -423,7 +434,7 @@
   <div id="splashScreen" class="splash-screen">
     <div class="splash-logo">⚡</div>
     <h2 class="splash-title" id="splashTitle">UnfollowPro</h2>
-    <span class="splash-sub">INSTAGRAM ANALYTICS</span>
+    <span class="splash-sub">BY NIMA AI</span>
   </div>
 
   <!-- PIN Lock Screen -->
@@ -482,11 +493,12 @@
       <span class="hero-badge" id="heroBadge"></span>
       <h2 class="hero-title" id="heroTitle"></h2>
       <p class="hero-desc" id="welcomeText"></p>
-      <button class="btn btn-login" onclick="startInstagramLogin()" id="loginBtn"></button>
-      <label class="btn btn-primary">
+      <label class="btn btn-login">
         <span id="uploadLabel"></span>
         <input type="file" accept=".zip" onchange="handleZipUpload(event)" hidden />
       </label>
+      <button class="btn btn-primary" onclick="startInstagramLogin()" id="loginBtn"></button>
+      <div class="optional-note" id="optionalLoginNote"></div>
       <button class="btn btn-secondary" onclick="loadDemoData()" id="demoBtn"></button>
       <div id="statusMsg" class="status-text"></div>
       <div id="errorBox" class="error-box"></div>
@@ -650,11 +662,12 @@
       en: {
         dir: 'ltr', locale: 'en-US',
         appTitle: 'UnfollowPro', appSub: 'Safe Instagram Analytics',
-        heroBadge: '🛡️ No password needed in Safe Mode',
-        heroTitle: 'Full Control of Your Followers',
-        welcomeText: 'Log in with Instagram or upload your ZIP export (JSON) to see who doesn\'t follow you back.',
-        uploadLabel: '📁 Upload Instagram ZIP (Safe Mode)',
-        loginBtn: '🔐 Auto Login with Instagram (WebView)',
+        heroBadge: '🛡️ 100% Offline & Password-Free Safe Mode',
+        heroTitle: 'Safe Follower & Page Insights',
+        welcomeText: 'Upload your official Instagram ZIP export (JSON) to analyze followers offline without sharing your password, or use optional WebView sync.',
+        uploadLabel: '📁 Upload Instagram ZIP (Recommended • Safe)',
+        loginBtn: '🔐 Optional: Quick Sync via Instagram WebView',
+        optionalLoginNote: 'Optional: Authenticates directly on Instagram. Your password is never seen or stored.',
         demoBtn: '▶ Try Demo Data',
         followers: 'Followers', following: 'Following', notBack: 'Not Back',
         healthTitle: 'Page Health Score', healthDesc: 'Based on follower ratio & stability',
@@ -687,6 +700,7 @@
         backupRestored: '✅ Backup restored successfully!',
         backupErr: '❌ Invalid backup file.',
         logoutBtn: '🚪 Log Out of Instagram',
+        privacyLinkText: '📄 Privacy Policy',
         pinSetTitle: 'Choose a 4-digit PIN', pinUnlockTitle: 'Enter your 4-digit PIN', pinWrong: 'Incorrect PIN!',
         storyModalTitle: '📸 Story Report Card', downloadStoryBtn: '⬇ Save Story Image',
         safeLimitLabel: 'Safe hourly unfollow limit:', clearChecks: 'Clear',
@@ -719,12 +733,13 @@
       },
       fa: {
         dir: 'rtl', locale: 'fa-IR',
-        appTitle: 'UnfollowPro', appSub: 'تحلیلگر امن و دقیق اینستاگرام',
-        heroBadge: '🛡️ بدون نیاز به رمز در روش امن',
-        heroTitle: 'کنترل کامل فالوورها و آنفالورها',
-        welcomeText: 'با اکانت اینستاگرام خود وارد شوید یا فایل ZIP خروجی را آپلود کنید تا لیست دقیق کسانی که فالوتان نکرده‌اند را ببینید.',
-        uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (روش امن)',
-        loginBtn: '🔐 ورود خودکار با اینستاگرام (WebView)',
+        appTitle: 'UnfollowPro', appSub: 'تحلیلگر امن و آفلاین اینستاگرام',
+        heroBadge: '🛡️ ۱۰۰٪ آفلاین و بدون نیاز به رمز عبور در حالت امن',
+        heroTitle: 'تحلیل امن فالوورها و عملکرد پیج',
+        welcomeText: 'فایل ZIP خروجی رسمی اینستاگرام را آپلود کنید تا بدون نیاز به رمز عبور و کاملاً آفلاین لیست فالوورها را بررسی کنید، یا از همگام‌سازی اختیاری استفاده نمایید.',
+        uploadLabel: '📁 آپلود فایل ZIP اینستاگرام (پیشنهادی • روش امن)',
+        loginBtn: '🔐 اختیاری: همگام‌سازی سریع با WebView اینستاگرام',
+        optionalLoginNote: 'اختیاری: ورود مستقیماً در سایت رسمی اینستاگرام انجام می‌شود و رمز عبور شما هرگز دیده یا ذخیره نمی‌شود.',
         demoBtn: '▶ مشاهده با داده‌های نمونه (دمو)',
         followers: 'فالوورها', following: 'فالوینگ‌ها', notBack: 'فالوت نکردند',
         healthTitle: 'نمره سلامت پیج', healthDesc: 'بر اساس نسبت فالوور به فالوینگ و پایداری',
@@ -757,6 +772,7 @@
         backupRestored: '✅ اطلاعات با موفقیت بازیابی شد!',
         backupErr: '❌ فایل پشتیبان معتبر نیست.',
         logoutBtn: '🚪 خروج کامل از اینستاگرام (Logout)',
+        privacyLinkText: '📄 سیاست حریم خصوصی کاربران',
         pinSetTitle: 'رمز ۴ رقمی جدید را انتخاب کنید', pinUnlockTitle: 'رمز ۴ رقمی برنامه را وارد کنید', pinWrong: 'رمز اشتباه است!',
         storyModalTitle: '📸 کارت گزارش استوری', downloadStoryBtn: '⬇ ذخیره تصویر کارت',
         safeLimitLabel: 'سقف ایمن آنفالو در ۱ ساعت اخیر:', clearChecks: 'پاک کردن تیک‌ها',
@@ -790,11 +806,12 @@
       es: {
         dir: 'ltr', locale: 'es-ES',
         appTitle: 'UnfollowPro', appSub: 'Análisis Seguro de Instagram',
-        heroBadge: '🛡️ Sin contraseña en Modo Seguro',
-        heroTitle: 'Control Total de tus Seguidores',
-        welcomeText: 'Inicia sesión con Instagram o sube tu archivo ZIP (JSON) para ver quién no te sigue de vuelta.',
-        uploadLabel: '📁 Subir ZIP de Instagram (Modo Seguro)',
-        loginBtn: '🔐 Inicio Automático con Instagram',
+        heroBadge: '🛡️ 100% Sin conexión y sin contraseña',
+        heroTitle: 'Análisis Seguro de Seguidores',
+        welcomeText: 'Sube tu archivo ZIP oficial de Instagram (JSON) para analizar seguidores sin compartir tu contraseña, o usa la sincronización opcional.',
+        uploadLabel: '📁 Subir ZIP de Instagram (Recomendado • Seguro)',
+        loginBtn: '🔐 Opcional: Sincronización Rápida (WebView)',
+        optionalLoginNote: 'Opcional: Se autentica directamente en Instagram. Tu contraseña nunca se guarda.',
         demoBtn: '▶ Probar Datos de Demo',
         followers: 'Seguidores', following: 'Seguidos', notBack: 'No te siguen',
         healthTitle: 'Salud de la Cuenta', healthDesc: 'Basado en la proporción y estabilidad',
@@ -827,6 +844,7 @@
         backupRestored: '✅ Datos restaurados con éxito!',
         backupErr: '❌ Archivo inválido.',
         logoutBtn: '🚪 Cerrar Sesión de Instagram',
+        privacyLinkText: '📄 Política de Privacidad',
         pinSetTitle: 'Elige un PIN de 4 dígitos', pinUnlockTitle: 'Introduce tu PIN', pinWrong: '¡PIN incorrecto!',
         storyModalTitle: '📸 Tarjeta de Historia', downloadStoryBtn: '⬇ Guardar Imagen',
         safeLimitLabel: 'Límite seguro por hora:', clearChecks: 'Limpiar',
@@ -860,11 +878,12 @@
       ar: {
         dir: 'rtl', locale: 'ar-SA',
         appTitle: 'UnfollowPro', appSub: 'تحليل آمن ودقيق لإنستغرام',
-        heroBadge: '🛡️ بدون كلمة مرور في الوضع الآمن',
-        heroTitle: 'تحكم كامل بالمتابعين وغير المتابعين',
-        welcomeText: 'سجّل الدخول بإنستغرام أو ارفع ملف ZIP (JSON) لمعرفة من لا يتابعك.',
-        uploadLabel: '📁 رفع ملف ZIP إنستغرام (الوضع الآمن)',
-        loginBtn: '🔐 تسجيل دخول تلقائي بإنستغرام',
+        heroBadge: '🛡️ ١٠٠٪ بدون اتصال وبدون كلمة مرور',
+        heroTitle: 'تحليل آمن للمتابعين والحساب',
+        welcomeText: 'ارفع ملف ZIP الرسمي من إنستغرام (JSON) لتحليل المتابعين بدون كلمة مرور، أو استخدم المزامنة الاختيارية.',
+        uploadLabel: '📁 رفع ملف ZIP إنستغرام (موصى به • آمن)',
+        loginBtn: '🔐 اختياري: مزامنة سريعة عبر WebView',
+        optionalLoginNote: 'اختياري: يتم تسجيل الدخول مباشرة في موقع إنستغرام الرسمي ولا يتم حفظ كلمة المرور.',
         demoBtn: '▶ تجربة البيانات التجريبية',
         followers: 'المتابعون', following: 'تتابعهم', notBack: 'لا يتابعونك',
         healthTitle: 'نقاط صحة الحساب', healthDesc: 'بناءً على نسبة المتابعين والاستقرار',
@@ -897,6 +916,7 @@
         backupRestored: '✅ تمت استعادة البيانات بنجاح!',
         backupErr: '❌ ملف غير صالح.',
         logoutBtn: '🚪 تسجيل الخروج من إنستغرام',
+        privacyLinkText: '📄 سياسة الخصوصية',
         pinSetTitle: 'اختر رمزاً من 4 أرقام', pinUnlockTitle: 'أدخل رمز التطبيق', pinWrong: 'الرمز غير صحيح!',
         storyModalTitle: '📸 بطاقة الستوري', downloadStoryBtn: '⬇ حفظ الصورة',
         safeLimitLabel: 'الحد الآمن في الساعة:', clearChecks: 'مسح',
@@ -930,11 +950,12 @@
       tr: {
         dir: 'ltr', locale: 'tr-TR',
         appTitle: 'UnfollowPro', appSub: 'Güvenli Instagram Analizi',
-        heroBadge: '🛡️ Güvenli Modda Şifre Gerekmez',
-        heroTitle: 'Takipçilerinin Tam Kontrolü',
-        welcomeText: 'Instagram ile giriş yap veya ZIP (JSON) dosyanı yükle, seni geri takip etmeyenleri gör.',
-        uploadLabel: '📁 Instagram ZIP Yükle (Güvenli Mod)',
-        loginBtn: '🔐 Instagram ile Otomatik Giriş',
+        heroBadge: '🛡️ %100 Çevrimdışı ve Şifresiz Güvenli Mod',
+        heroTitle: 'Güvenli Takipçi ve Hesap Analizi',
+        welcomeText: 'Şifreni paylaşmadan çevrimdışı analiz için resmi Instagram ZIP (JSON) dosyanı yükle veya isteğe bağlı senkronizasyonu kullan.',
+        uploadLabel: '📁 Instagram ZIP Yükle (Önerilen • Güvenli)',
+        loginBtn: '🔐 İsteğe Bağlı: Instagram WebView Senkronizasyonu',
+        optionalLoginNote: 'İsteğe bağlı: Doğrudan Instagram üzerinden giriş yapılır; şifreniz kaydedilmez.',
         demoBtn: '▶ Demo Verileri Dene',
         followers: 'Takipçi', following: 'Takip', notBack: 'Geri Dönmeyen',
         healthTitle: 'Hesap Sağlık Puanı', healthDesc: 'Takipçi oranı ve istikrara göre',
@@ -967,6 +988,7 @@
         backupRestored: '✅ Veriler geri yüklendi!',
         backupErr: '❌ Geçersiz yedek dosyası.',
         logoutBtn: '🚪 Instagram\'dan Çıkış Yap',
+        privacyLinkText: '📄 Gizlilik Politikası',
         pinSetTitle: '4 haneli PIN belirle', pinUnlockTitle: 'PIN kodunu gir', pinWrong: 'Hatalı PIN!',
         storyModalTitle: '📸 Hikaye Kartı', downloadStoryBtn: '⬇ Görseli Kaydet',
         safeLimitLabel: 'Saatlik güvenli limit:', clearChecks: 'Temizle',
@@ -1000,11 +1022,12 @@
       fr: {
         dir: 'ltr', locale: 'fr-FR',
         appTitle: 'UnfollowPro', appSub: 'Analyse Instagram Sécurisée',
-        heroBadge: '🛡️ Sans mot de passe en Mode Sûr',
-        heroTitle: 'Contrôle Total de vos Abonnés',
-        welcomeText: 'Connectez-vous à Instagram ou importez votre fichier ZIP (JSON) pour voir qui ne vous suit pas.',
-        uploadLabel: '📁 Importer ZIP Instagram (Mode Sûr)',
-        loginBtn: '🔐 Connexion Auto Instagram',
+        heroBadge: '🛡️ 100% Hors ligne et sans mot de passe',
+        heroTitle: 'Analyse Sécurisée des Abonnés',
+        welcomeText: 'Importez votre archive ZIP officielle Instagram (JSON) pour analyser vos abonnés sans mot de passe, ou utilisez la synchro optionnelle.',
+        uploadLabel: '📁 Importer ZIP Instagram (Recommandé • Sûr)',
+        loginBtn: '🔐 Optionnel : Synchro Rapide via WebView',
+        optionalLoginNote: 'Optionnel : Authentification directe sur Instagram. Votre mot de passe n\'est jamais enregistré.',
         demoBtn: '▶ Essayer les Données Démo',
         followers: 'Abonnés', following: 'Abonnements', notBack: 'Ne suivent pas',
         healthTitle: 'Score de Santé', healthDesc: 'Basé sur le ratio et la stabilité',
@@ -1037,6 +1060,7 @@
         backupRestored: '✅ Données restaurées !',
         backupErr: '❌ Fichier invalide.',
         logoutBtn: '🚪 Se Déconnecter d\'Instagram',
+        privacyLinkText: '📄 Politique de Confidentialité',
         pinSetTitle: 'Choisissez un PIN à 4 chiffres', pinUnlockTitle: 'Entrez votre code PIN', pinWrong: 'PIN incorrect !',
         storyModalTitle: '📸 Carte Rapport Story', downloadStoryBtn: '⬇ Enregistrer l\'Image',
         safeLimitLabel: 'Limite sûre par heure :', clearChecks: 'Effacer',
@@ -1117,6 +1141,7 @@
       document.getElementById('welcomeText').innerText = t('welcomeText');
       document.getElementById('uploadLabel').innerText = t('uploadLabel');
       document.getElementById('loginBtn').innerText = t('loginBtn');
+      document.getElementById('optionalLoginNote').innerText = t('optionalLoginNote');
       document.getElementById('demoBtn').innerText = t('demoBtn');
       document.getElementById('searchInput').placeholder = t('searchPh');
       document.getElementById('storyModalTitle').innerText = t('storyModalTitle');
@@ -1308,7 +1333,11 @@
             '<button class="btn btn-danger" onclick="disablePin()">' + t('disablePinBtn') + '</button>'
           : '<button class="btn btn-secondary" onclick="closeSettingsModal();showPinScreen(\'set\')">' + t('enablePinBtn') + '</button>') +
         '<hr style="border:none;border-top:1px solid var(--card-border-soft);margin:14px 0;">' +
-        '<button class="btn btn-danger" onclick="logoutCurrent()">' + t('logoutBtn') + '</button>';
+        '<button class="btn btn-danger" onclick="logoutCurrent()">' + t('logoutBtn') + '</button>' +
+        '<div class="dev-footer">' +
+          '<div>⚡ UnfollowPro v1.0 • Developed by <strong>Nima AI</strong></div>' +
+          '<a href="https://nimamahdiloo.github.io/unfollow-tracker/privacy.html" target="_blank">' + t('privacyLinkText') + '</a>' +
+        '</div>';
 
       document.getElementById('settingsModal').classList.remove('hidden');
     }
@@ -1483,7 +1512,7 @@
 
       ctx.fillStyle = '#7c9482';
       ctx.font = '28px sans-serif';
-      ctx.fillText(lastSync || 'Instagram Analytics Report', w / 2, 1680);
+      ctx.fillText((lastSync || 'Instagram Analytics Report') + ' • by Nima AI', w / 2, 1680);
 
       document.getElementById('storyPreviewImg').src = canvas.toDataURL('image/png');
       document.getElementById('storyModal').classList.remove('hidden');
