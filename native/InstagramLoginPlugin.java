@@ -111,7 +111,7 @@ public class InstagramLoginPlugin extends Plugin {
             dialog.setOnCancelListener(d -> {
                 if (!isResolved) {
                     isResolved = true;
-                    call.reject("ورود لغو شد.");
+                    call.reject("Login cancelled.");
                 }
             });
 
@@ -273,8 +273,8 @@ public class InstagramLoginPlugin extends Plugin {
         String overlayCode = showOverlay ?
                 "  var ov = document.createElement('div');" +
                 "  ov.id = 'ut-overlay';" +
-                "  ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(2,4,3,0.96);color:#f0fdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;direction:rtl;';" +
-                "  ov.innerHTML = '<div style=\"font-size:2.2rem;margin-bottom:12px;\">⚡</div><h3 style=\"margin:0 0 8px;color:#a3e635;\">در حال همگام‌سازی...</h3><p id=\"ut-msg\" style=\"margin:0;color:#7c9482;font-size:14px;line-height:1.7;\">در حال دریافت اطلاعات پیج...</p>';" +
+                "  ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(2,4,3,0.96);color:#f0fdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;direction:ltr;';" +
+                "  ov.innerHTML = '<div style=\"font-size:2.2rem;margin-bottom:12px;\">⚡</div><h3 style=\"margin:0 0 8px;color:#a3e635;\">Syncing...</h3><p id=\"ut-msg\" style=\"margin:0;color:#7c9482;font-size:14px;line-height:1.7;\">Fetching account data...</p>';" +
                 "  document.body.appendChild(ov);"
                 : "";
 
@@ -305,12 +305,12 @@ public class InstagramLoginPlugin extends Plugin {
                 "      if (res.status === 429) {" +
                 "        if (retries < 2) {" +
                 "          retries++;" +
-                "          report('محدودیت موقت اینستاگرام؛ صبر ۱۰ ثانیه‌ای (تلاش ' + retries + ' از ۲)...');" +
+                "          report('Rate limit; waiting 10s (retry ' + retries + '/2)...');" +
                 "          await sleep(10000);" +
                 "          continue;" +
                 "        }" +
                 "        if (users.length > 0) break;" +
-                "        throw new Error('HTTP 429: اینستاگرام موقتاً درخواست را محدود کرد.');" +
+                "        throw new Error('HTTP 429: Temporarily rate-limited by Instagram.');" +
                 "      }" +
                 "      if (!res.ok) throw new Error('HTTP ' + res.status);" +
                 "      retries = 0;" +
@@ -318,7 +318,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "      if (data && data.users) {" +
                 "        data.users.forEach(function(u){ if (u.username) users.push(u.username.trim().toLowerCase()); });" +
                 "      }" +
-                "      report('در حال دریافت ' + (type === 'followers' ? 'فالوورها' : 'فالوینگ‌ها') + ': ' + users.length + ' نفر...');" +
+                "      report('Fetching ' + type + ': ' + users.length + '...');" +
                 "      maxId = data.next_max_id;" +
                 "      page++;" +
                 "      if (!maxId) break;" +
@@ -394,7 +394,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "    var meta = { isProfessional: false, isPrivate: false };" +
                 "    var uname = findUsernameFromDom();" +
                 "    try {" +
-                "      report('در حال دریافت و تحلیل پست‌های اخیر...');" +
+                "      report('Analyzing recent posts...');" +
                 "      if (uname) {" +
                 "        var rp = await fetch('/' + encodeURIComponent(uname) + '/', { method: 'GET', credentials: 'include' });" +
                 "        if (rp.ok) {" +
@@ -449,7 +449,7 @@ public class InstagramLoginPlugin extends Plugin {
                 "    if (meta.isPrivate) meta.isProfessional = false;" +
                 "    return { posts: out, isProfessional: meta.isProfessional, username: uname || ('user_' + '" + userId + "') };" +
                 "  }" +
-                "  report('در حال اتصال در پس‌زمینه...');" +
+                "  report('Connecting in background...');" +
                 "  var f1 = await fetchList('followers');" +
                 "  await sleep(randDelay(1800, 3000));" +
                 "  var f2 = await fetchList('following');" +
