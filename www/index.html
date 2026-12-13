@@ -125,6 +125,21 @@
     }
     @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.2); } }
 
+    /* Info Banner */
+    .info-banner {
+      background: rgba(163, 230, 53, 0.08);
+      border: 1px solid rgba(163, 230, 53, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      line-height: 1.65;
+      color: #dcfce7;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
     /* Cyber Cards */
     .card {
       background: linear-gradient(180deg, rgba(11, 20, 13, 0.94) 0%, rgba(5, 10, 6, 0.96) 100%);
@@ -532,6 +547,7 @@
           <button class="tab-btn" onclick="setRelTab('whitelist', this)" data-i18n="tabWhitelist"></button>
         </div>
         <div id="safeUnfollowArea" class="hidden"></div>
+        <div id="whitelistInfoArea" class="hidden"></div>
         <input type="text" id="searchInput" class="search-input" oninput="renderRelList()" />
         <button class="btn btn-outline" onclick="exportCSV()" data-i18n="exportCsv"></button>
         <div id="pendingZipArea" class="hidden"></div>
@@ -647,6 +663,7 @@
         newFollowersTitle: '🎉 New Followers (Since last scan)',
         newUnfollowersTitle: '🚨 New Unfollowers (Since last scan)',
         tabNotBack: 'Not Back', tabPending: 'Pending Requests', tabFans: 'Fans', tabMutuals: 'Mutuals', tabWhitelist: 'Whitelist',
+        whitelistInfo: 'Whitelist keeps trusted accounts or friends out of your "Not Back" list so you don\'t accidentally unfollow them. Add users with ➕ in other tabs or remove them here with 🛡️.',
         exportCsv: '⬇ Export CSV',
         contentTitle: '⚡ Simple Content Insights',
         contentSub: 'Easy-to-read summary of your last 12 posts & reels',
@@ -716,6 +733,7 @@
         newFollowersTitle: '🎉 فالوورهای جدید (نسبت به اسکن قبل)',
         newUnfollowersTitle: '🚨 آنفالورهای جدید (نسبت به اسکن قبل)',
         tabNotBack: 'فالوت نکردند', tabPending: 'درخواست‌های معلق', tabFans: 'طرفداران', tabMutuals: 'متقابل', tabWhitelist: 'لیست سفید',
+        whitelistInfo: 'لیست سفید برای پیج‌ها یا دوستانی است که نمی‌خواهید در لیست «فالوت نکردند» نمایش داده شوند و اشتباهاً آنفالو شوند. در تب‌های دیگر با ➕ اضافه کنید و اینجا با 🛡️ حذف کنید.',
         exportCsv: '⬇ دانلود خروجی CSV',
         contentTitle: '⚡ تحلیل محتوا به زبان ساده',
         contentSub: 'خلاصه عملکرد ۱۲ پست و ریلز اخیر پیج شما بدون نمودارهای پیچیده',
@@ -785,6 +803,7 @@
         newFollowersTitle: '🎉 Nuevos Seguidores',
         newUnfollowersTitle: '🚨 Nuevos Unfollowers',
         tabNotBack: 'No te siguen', tabPending: 'Pendientes', tabFans: 'Fans', tabMutuals: 'Mutuos', tabWhitelist: 'Lista Blanca',
+        whitelistInfo: 'La lista blanca mantiene a cuentas de confianza fuera de "No te siguen" para no dejar de seguirlas por error. Añade con ➕ en otras pestañas o quita aquí con 🛡️.',
         exportCsv: '⬇ Exportar CSV',
         contentTitle: '⚡ Análisis Simple de Contenido',
         contentSub: 'Resumen claro de tus últimas 12 publicaciones y reels',
@@ -854,6 +873,7 @@
         newFollowersTitle: '🎉 متابعون جدد',
         newUnfollowersTitle: '🚨 من ألغى متابعتك مؤخراً',
         tabNotBack: 'لا يتابعونك', tabPending: 'طلبات معلقة', tabFans: 'المعجبون', tabMutuals: 'متبادلون', tabWhitelist: 'القائمة البيضاء',
+        whitelistInfo: 'القائمة البيضاء تبقي الحسابات الموثوقة خارج قائمة "لا يتابعونك" حتى لا تلغي متابعتها بالخطأ. أضف عبر ➕ في التبويبات الأخرى أو أزل من هنا عبر 🛡️.',
         exportCsv: '⬇ تصدير CSV',
         contentTitle: '⚡ تحليل المحتوى ببساطة',
         contentSub: 'ملخص لأداء آخر 12 منشوراً وريلز بدون تعقيد',
@@ -923,6 +943,7 @@
         newFollowersTitle: '🎉 Yeni Takipçiler',
         newUnfollowersTitle: '🚨 Yeni Takipten Çıkanlar',
         tabNotBack: 'Geri Dönmeyen', tabPending: 'Bekleyen İstekler', tabFans: 'Hayranlar', tabMutuals: 'Karşılıklı', tabWhitelist: 'Beyaz Liste',
+        whitelistInfo: 'Beyaz liste, güvendiğiniz hesapları "Geri Dönmeyen" listesinin dışında tutarak yanlışlıkla takipten çıkmanızı önler. Diğer sekmelerden ➕ ile ekleyebilir, buradan 🛡️ ile kaldırabilirsiniz.',
         exportCsv: '⬇ CSV İndir',
         contentTitle: '⚡ Basit İçerik Analizi',
         contentSub: 'Son 12 gönderi ve reels performans özeti',
@@ -992,6 +1013,7 @@
         newFollowersTitle: '🎉 Nouveaux Abonnés',
         newUnfollowersTitle: '🚨 Nouveaux Désabonnés',
         tabNotBack: 'Ne suivent pas', tabPending: 'En attente', tabFans: 'Fans', tabMutuals: 'Mutuels', tabWhitelist: 'Liste Blanche',
+        whitelistInfo: 'La liste blanche garde les comptes de confiance hors de « Ne suivent pas » pour éviter un désabonnement accidentel. Ajoutez avec ➕ dans les autres onglets ou retirez ici avec 🛡️.',
         exportCsv: '⬇ Exporter CSV',
         contentTitle: '⚡ Analyse Simple du Contenu',
         contentSub: 'Résumé de vos 12 derniers posts et reels',
@@ -1955,6 +1977,17 @@
         '</div>';
     }
 
+    function renderWhitelistInfoBox() {
+      var box = document.getElementById('whitelistInfoArea');
+      if (currentRelTab !== 'whitelist') {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="info-banner"><span>🛡️</span><span>' + t('whitelistInfo') + '</span></div>';
+    }
+
     function renderPendingZipBox() {
       var box = document.getElementById('pendingZipArea');
       if (currentRelTab !== 'pending') {
@@ -1980,6 +2013,7 @@
 
     function renderRelList() {
       renderSafeUnfollowBar();
+      renderWhitelistInfoBox();
       renderPendingZipBox();
       var q = document.getElementById('searchInput').value.toLowerCase();
       var list = getListByTab(currentRelTab).filter(function(u) { return u.toLowerCase().indexOf(q) !== -1; });
@@ -2049,7 +2083,7 @@
         if (f1.length || f2.length) {
           processData(f1, f2, pList, pendList, isPro, uname, true);
           bannerText.innerText = t('syncDone');
-          setTimeout(function() { banner.classList.add('hidden'); }, 2500);
+          setTimeout(function() { banner.classList.add('hidden'); }, 1500);
         } else {
           banner.classList.add('hidden');
         }
@@ -2063,7 +2097,7 @@
           return;
         }
         bannerText.innerText = t('syncErr') + msg;
-        setTimeout(function() { banner.classList.add('hidden'); }, 4500);
+        setTimeout(function() { banner.classList.add('hidden'); }, 3000);
       } finally {
         isSyncing = false;
         btn.classList.remove('spinning');
