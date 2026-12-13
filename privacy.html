@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy - UnfollowPro</title>
+  <style>
+    :root {
+      --bg: #020403;
+      --card: #070d08;
+      --border: rgba(163, 230, 53, 0.25);
+      --neon: #a3e635;
+      --neon-bright: #bef264;
+      --text: #f0fdf4;
+      --muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 85% 10%, rgba(163, 230, 53, 0.12), transparent 45%);
+      color: var(--text);
+      line-height: 1.75;
+      padding: 24px 16px 48px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(163, 230, 53, 0.12);
+      border: 1px solid var(--neon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--neon-bright);
+    }
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .lang-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .lang-btn {
+      background: var(--card);
+      color: var(--neon);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: rgba(163, 230, 53, 0.18);
+      border-color: var(--neon);
+      color: var(--neon-bright);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 18px 0 8px;
+      font-size: 1.02rem;
+      color: var(--neon);
+    }
+    h2:first-child {
+      margin-top: 0;
+    }
+    p, li {
+      font-size: 0.9rem;
+      color: #dcfce7;
+      margin: 0 0 10px;
+    }
+    ul {
+      margin: 0 0 12px;
+      padding-inline-start: 20px;
+    }
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    a {
+      color: var(--neon-bright);
+    }
+    .rtl {
+      direction: rtl;
+      text-align: right;
+    }
+    .ltr {
+      direction: ltr;
+      text-align: left;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">⚡</div>
+        <div>
+          <h1>UnfollowPro</h1>
+          <div class="sub">Privacy Policy • حریم خصوصی کاربران | Nima AI</div>
+        </div>
+      </div>
+      <div class="lang-btns">
+        <button id="btnEn" class="lang-btn active" onclick="showLang('en')">English</button>
+        <button id="btnFa" class="lang-btn" onclick="showLang('fa')">فارسی</button>
+      </div>
+    </div>
+
+    <!-- English Version -->
+    <div id="secEn" class="card ltr">
+      <div class="meta">Effective Date: December 2026 • Developer: <strong>Nima AI</strong></div>
+
+      <h2>1. Overview</h2>
+      <p><strong>UnfollowPro</strong> ("we", "our", or "the App"), developed by <strong>Nima AI</strong>, is designed with user privacy as a core principle. The App helps users analyze their Instagram follower and content statistics locally on their device without collecting or transmitting personal data to external servers.</p>
+
+      <h2>2. Information We Access & How It Is Processed</h2>
+      <ul>
+        <li><strong>Safe Mode (ZIP File Upload):</strong> When you upload an official Instagram data export (.zip / .json), all files are parsed offline directly on your device. No files are uploaded to any external server.</li>
+        <li><strong>WebView Login Mode:</strong> When you choose to log in via the built-in WebView, you authenticate directly on Instagram's official website. UnfollowPro never sees, collects, or stores your Instagram password.</li>
+        <li><strong>Analytics Data:</strong> Follower lists, following lists, pending requests, whitelists, and basic post engagement metrics are processed solely to display insights inside the App.</li>
+      </ul>
+
+      <h2>3. Local Data Storage & No Third-Party Sharing</h2>
+      <p>All app data—including scan history, whitelists, optional 4-digit PIN lock, and user-created backups—is stored <strong>exclusively on your local device</strong>. We do not operate backend servers to store user accounts, and we never sell, rent, or share your data with third parties or advertisers.</p>
+
+      <h2>4. Device Permissions</h2>
+      <ul>
+        <li><strong>Internet Access:</strong> Used only to communicate directly with Instagram when refreshing your account data or opening profiles/posts.</li>
+        <li><strong>Storage / Downloads:</strong> Used only when you explicitly export a CSV file, Story Report image, or JSON backup file to your device.</li>
+      </ul>
+
+      <h2>5. Data Retention & Deletion</h2>
+      <p>Because all data stays on your device, you have complete control over it. You can delete your saved account data at any time inside the App via <strong>Settings &gt; Delete Account / Log Out</strong>, or by clearing the App's storage / uninstalling the App.</p>
+
+      <h2>6. Disclaimer</h2>
+      <p>UnfollowPro is an independent utility tool developed by <strong>Nima AI</strong> and is not affiliated with, endorsed, or sponsored by Instagram or Meta Platforms, Inc.</p>
+
+      <h2>7. Contact Us</h2>
+      <p>If you have any questions about this Privacy Policy, please contact us at: <a href="mailto:nimamahdiloo1@gmail.com">nimamahdiloo1@gmail.com</a></p>
+    </div>
+
+    <!-- Persian Version -->
+    <div id="secFa" class="card rtl hidden">
+      <div class="meta">تاریخ به‌روزرسانی: آذر ۱۴۰۵ (December 2026) • توسعه‌دهنده: <strong>Nima AI</strong></div>
+
+      <h2>۱. مقدمه</h2>
+      <p>اپلیکیشن <strong>UnfollowPro</strong> که توسط <strong>Nima AI</strong> توسعه داده شده است، با اولویت حفظ کامل حریم خصوصی کاربران طراحی شده است. این برنامه ابزارهای تحلیل فالوورها و عملکرد محتوای اینستاگرام را به صورت کاملاً محلی روی گوشی شما ارائه می‌دهد و هیچ اطلاعاتی را به سرورهای خارجی ارسال نمی‌کند.</p>
+
+      <h2>۲. اطلاعات مورد استفاده و نحوه پردازش</h2>
+      <ul>
+        <li><strong>حالت امن (آپلود فایل ZIP):</strong> هنگام بارگذاری فایل خروجی رسمی اینستاگرام (.zip / .json)، تمام اطلاعات به صورت آفلاین و در حافظه داخلی گوشی شما تحلیل می‌شوند و هیچ فایلی به خارج از دستگاه ارسال نمی‌شود.</li>
+        <li><strong>ورود از طریق WebView:</strong> در صورت استفاده از ورود خودکار، احراز هویت مستقیماً در صفحه رسمی اینستاگرام انجام می‌شود و اپلیکیشن هیچ‌گونه دسترسی به رمز عبور شما ندارد و آن را ذخیره نمی‌کند.</li>
+        <li><strong>داده‌های تحلیلی:</strong> لیست فالوورها، فالوینگ‌ها، درخواست‌های معلق، لیست سفید و آمار کلی پست‌ها صرفاً برای نمایش گزارش‌ها در محیط برنامه استفاده می‌شوند.</li>
+      </ul>
+
+      <h2>۳. ذخیره‌سازی محلی و عدم اشتراک‌گذاری با اشخاص ثالث</h2>
+      <p>تمامی اطلاعات برنامه—شامل تاریخچه اسکن‌ها، لیست سفید، قفل پین ۴ رقمی و فایل‌های پشتیبان—<strong>منحصراً در حافظه داخلی دستگاه شما</strong> ذخیره می‌شوند. توسعه‌دهنده هیچ سروری برای جمع‌آوری اطلاعات کاربران ندارد و داده‌های شما به هیچ شخص ثالث یا شبکه تبلیغاتی فروخته یا منتقل نمی‌شود.</p>
+
+      <h2>۴. دسترسی‌های برنامه</h2>
+      <ul>
+        <li><strong>دسترسی به اینترنت:</strong> صرفاً برای ارتباط مستقیم با اینستاگرام هنگام همگام‌سازی داده‌ها یا باز کردن پروفایل‌ها و پست‌ها استفاده می‌شود.</li>
+        <li><strong>دسترسی به فضای ذخیره‌سازی (Downloads):</strong> تنها زمانی که خودتان اقدام به ذخیره خروجی CSV، تصویر کارت استوری یا فایل پشتیبان کنید استفاده می‌شود.</li>
+      </ul>
+
+      <h2>۵. حذف اطلاعات و کنترل کاربر</h2>
+      <p>از آنجا که تمامی اطلاعات فقط روی گوشی شما نگهداری می‌شود، کنترل کامل آن در اختیار شماست. هر زمان که بخواهید می‌توانید از داخل برنامه (بخش <strong>تنظیمات &gt; حذف اکانت یا خروج</strong>) یا با پاک کردن داده‌های برنامه (Clear Data) و حذف نصب، تمام اطلاعات را برای همیشه پاک کنید.</p>
+
+      <h2>۶. سلب مسئولیت</h2>
+      <p>اپلیکیشن UnfollowPro یک ابزار مستقل است که توسط <strong>Nima AI</strong> ساخته شده و هیچ‌گونه وابستگی یا همکاری رسمی با اینستاگرام یا شرکت متا (Meta) ندارد.</p>
+
+      <h2>۷. ارتباط با ما</h2>
+      <p>در صورت داشتن هرگونه سؤال درباره این سیاست حریم خصوصی، می‌توانید از طریق ایمیل با ما در ارتباط باشید: <a href="mailto:nimamahdiloo1@gmail.com">nimamahdiloo1@gmail.com</a></p>
+    </div>
+  </div>
+
+  <script>
+    function showLang(l) {
+      document.getElementById('secEn').classList.toggle('hidden', l !== 'en');
+      document.getElementById('secFa').classList.toggle('hidden', l !== 'fa');
+      document.getElementById('btnEn').classList.toggle('active', l === 'en');
+      document.getElementById('btnFa').classList.toggle('active', l === 'fa');
+    }
+  </script>
+</body>
+</html>
